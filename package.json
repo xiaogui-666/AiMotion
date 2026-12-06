@@ -1,0 +1,39 @@
+{
+  "name": "aibench-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AiMotion — local-first parametric video studio panel for DeepSeek Harness.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "workspaces": [
+    "packages/aibench"
+  ],
+  "scripts": {
+    "build": "node packages/aibench/render/scripts/build-storyboard.mjs",
+    "pack:all": "node packages/aibench/render/scripts/build-storyboard.mjs && pnpm --dir packages/aibench pack --pack-destination ../../dist-packages",
+    "publish:npm": "node scripts/publish-npm.mjs",
+    "publish:github": "node scripts/publish-github.mjs",
+    "publish:marketplace": "node scripts/marketplace-pr.mjs",
+    "probe": "node scripts/probe.mjs",
+    "check:timeline": "node scripts/check-timeline.mjs",
+    "check:sections": "node scripts/check-sections.mjs",
+    "check:templates": "node scripts/check-templates.mjs",
+    "check:director": "node scripts/check-director.mjs",
+    "check:script": "node scripts/check-script.mjs",
+    "check:layout": "node scripts/check-layout.mjs",
+    "check:binaries": "node scripts/check-binaries.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:forge": "node scripts/check-forge.mjs",
+    "check:routes": "node scripts/check-routes.mjs",
+    "check:forge-e2e": "node scripts/forge-e2e.mjs",
+    "check:client": "node scripts/check-client-render.mjs",
+    "check:build": "node scripts/check-storyboard-build.mjs",
+    "check:installed": "node scripts/check-installed-layout.mjs",
+    "check:icon": "node scripts/make-icon-png.mjs",
+    "cleanup:gates": "node scripts/cleanup-gate-projects.mjs",
+    "check": "node scripts/check-all.mjs"
+  }
+}

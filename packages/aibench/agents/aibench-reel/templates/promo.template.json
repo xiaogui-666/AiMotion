@@ -1,0 +1,36 @@
+{
+  "id": "reel.promo",
+  "title": "宣传片·新品发布",
+  "track": "1.1",
+  "brief": "开场用大字打出新品名和核心好处，随后快切三个具体卖点，每屏只讲一个用户收益，最后定格新品名和一个明确行动，如「立即试用」。用高对比配色和大字保持竖屏易读。",
+  "durationSec": 15,
+  "aspect": "9:16",
+  "style": {
+    "look": "swiss-dynamic-type",
+    "palette": "科技暗色",
+    "tokens": ["swiss-dynamic-type"],
+    "motion": "cut-on-beat",
+    "rhythm": 140,
+    "font": "inter"
+  },
+  "audio": {
+    "bgm": { "bpm": 140, "mood": "energetic" },
+    "sfxSet": ["tick", "whoosh"],
+    "voice": { "mode": "none", "lang": "zh" },
+    "subtitles": { "kind": "zh" }
+  },
+  "beatMap": {
+    "rule": "用高对比大字呈现主信息，三个卖点逐屏卡拍快切，行动号召定格至片尾",
+    "notes": ["第 1 拍：新品名和核心好处", "第 8 拍：卖点一", "第 15 拍：卖点二", "第 22 拍：卖点三", "第 29 拍：行动号召"]
+  },
+  "defaults": {
+    "type": 1,
+    "style": 0,
+    "palette": 0,
+    "flow": 0,
+    "durationSec": 15,
+    "beatBpm": 140,
+    "subtitle": "zh",
+    "aspect": "9:16"
+  }
+}

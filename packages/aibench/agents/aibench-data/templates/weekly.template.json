@@ -1,0 +1,36 @@
+{
+  "id": "data.weekly",
+  "title": "数据播报·一周数字",
+  "track": "1.3",
+  "brief": "用三张数字卡回顾一周。先亮出本周主指标，再给相对上周的变化和一个补充数字。每张卡标明指标名、单位和统计范围，最后用一句话概括三组数字共同说明了什么。",
+  "durationSec": 20,
+  "aspect": "16:9",
+  "style": {
+    "look": "blueprint",
+    "palette": "科技暗色",
+    "tokens": ["blueprint", "swiss-dynamic-type"],
+    "motion": "cut-on-beat",
+    "rhythm": 100,
+    "font": "mono"
+  },
+  "audio": {
+    "bgm": { "bpm": 100, "mood": "neutral" },
+    "sfxSet": ["tick", "reveal"],
+    "voice": { "mode": "none", "lang": "zh" },
+    "subtitles": { "kind": "bilingual" }
+  },
+  "beatMap": {
+    "rule": "沿用蓝图数字卡，三个数字逐个在整拍出现，结论定格至片尾",
+    "notes": ["第 1 拍：数字一，本周主指标", "第 9 拍：数字二，较上周的变化", "第 17 拍：数字三，补充指标", "第 25 拍：一句话结论"]
+  },
+  "defaults": {
+    "type": 2,
+    "style": 1,
+    "palette": 0,
+    "flow": 0,
+    "durationSec": 20,
+    "beatBpm": 100,
+    "subtitle": "bilingual",
+    "aspect": "16:9"
+  }
+}

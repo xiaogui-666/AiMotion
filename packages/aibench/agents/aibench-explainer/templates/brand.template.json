@@ -1,0 +1,36 @@
+{
+  "id": "explainer.brand",
+  "title": "品牌故事·我们是谁",
+  "track": "0",
+  "brief": "开场用一句话说明品牌为谁服务、解决什么问题，再按时间顺序讲述创立、转折和今天三个关键时刻，最后以品牌口号落版。用蓝图网格和标注线串起故事。",
+  "durationSec": 30,
+  "aspect": "16:9",
+  "style": {
+    "look": "blueprint",
+    "palette": "科技暗色",
+    "tokens": ["blueprint", "swiss-dynamic-type"],
+    "motion": "line-grow",
+    "rhythm": 100,
+    "font": "mono"
+  },
+  "audio": {
+    "bgm": { "bpm": 100, "mood": "focused" },
+    "sfxSet": ["tick", "reveal"],
+    "voice": { "mode": "none", "lang": "zh" },
+    "subtitles": { "kind": "bilingual" }
+  },
+  "beatMap": {
+    "rule": "蓝图时间线每到一个节点就展开一条标注，最后收束到品牌口号",
+    "notes": ["第 1 拍：品牌定位", "第 11 拍：关键时刻一，创立", "第 21 拍：关键时刻二，转折", "第 31 拍：关键时刻三，今天", "第 41 拍：品牌口号"]
+  },
+  "defaults": {
+    "type": 0,
+    "style": 1,
+    "palette": 0,
+    "flow": 0,
+    "durationSec": 30,
+    "beatBpm": 100,
+    "subtitle": "bilingual",
+    "aspect": "16:9"
+  }
+}

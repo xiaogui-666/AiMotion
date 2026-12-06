@@ -1,0 +1,36 @@
+{
+  "id": "explainer.product",
+  "title": "产品介绍·功能讲解",
+  "track": "0",
+  "brief": "从用户熟悉的痛点开场，按功能一、功能二、功能三逐项演示，每项说明它解决什么问题，最后用一句话总结产品带来的收益。采用瑞士网格排版和舒缓节奏，给每项功能留足阅读时间。",
+  "durationSec": 30,
+  "aspect": "16:9",
+  "style": {
+    "look": "swiss-dynamic-type",
+    "palette": "极简白",
+    "tokens": ["swiss-dynamic-type"],
+    "motion": "cut-on-beat",
+    "rhythm": 100,
+    "font": "inter"
+  },
+  "audio": {
+    "bgm": { "bpm": 100, "mood": "neutral" },
+    "sfxSet": ["tick"],
+    "voice": { "mode": "none", "lang": "zh" },
+    "subtitles": { "kind": "bilingual" }
+  },
+  "beatMap": {
+    "rule": "五段匀速展开，每段只讲一个重点，画面沿同一网格对齐",
+    "notes": ["第 1 拍：用户痛点", "第 11 拍：功能一及其用途", "第 21 拍：功能二及其用途", "第 31 拍：功能三及其用途", "第 41 拍：一句话总结"]
+  },
+  "defaults": {
+    "type": 0,
+    "style": 0,
+    "palette": 3,
+    "flow": 0,
+    "durationSec": 30,
+    "beatBpm": 100,
+    "subtitle": "bilingual",
+    "aspect": "16:9"
+  }
+}

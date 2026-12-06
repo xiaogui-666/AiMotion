@@ -1,0 +1,36 @@
+{
+  "id": "explainer.tutorial",
+  "title": "教程·三步上手",
+  "track": "0",
+  "brief": "先告诉观众学完能做什么，再用三步示范怎么做。每步用一句动词开头的短指令，只展示当前操作，最后给出完成结果，让观众对照检查。",
+  "durationSec": 25,
+  "aspect": "16:9",
+  "style": {
+    "look": "swiss-dynamic-type",
+    "palette": "极简白",
+    "tokens": ["swiss-dynamic-type"],
+    "motion": "cut-on-beat",
+    "rhythm": 100,
+    "font": "inter"
+  },
+  "audio": {
+    "bgm": { "bpm": 100, "mood": "neutral" },
+    "sfxSet": ["tick"],
+    "voice": { "mode": "none", "lang": "zh" },
+    "subtitles": { "kind": "bilingual" }
+  },
+  "beatMap": {
+    "rule": "每步沿用相同版式和编号位置，画面只突出当前操作，完成结果定格至片尾",
+    "notes": ["第 1 拍：学习目标", "第 9 拍：步骤一", "第 17 拍：步骤二", "第 25 拍：步骤三", "第 33 拍：完成结果和检查点"]
+  },
+  "defaults": {
+    "type": 0,
+    "style": 0,
+    "palette": 3,
+    "flow": 0,
+    "durationSec": 25,
+    "beatBpm": 100,
+    "subtitle": "bilingual",
+    "aspect": "16:9"
+  }
+}

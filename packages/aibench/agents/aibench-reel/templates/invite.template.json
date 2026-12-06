@@ -1,0 +1,36 @@
+{
+  "id": "reel.invite",
+  "title": "活动邀请·来参加",
+  "track": "1.1",
+  "brief": "开场给出活动名、日期、开始时间和地点，再依次展示两个活动亮点，最后用「确认参加」提示观众通过指定入口回复或报名。",
+  "durationSec": 15,
+  "aspect": "9:16",
+  "style": {
+    "look": "swiss-dynamic-type",
+    "palette": "霓虹紫",
+    "tokens": ["swiss-dynamic-type"],
+    "motion": "cut-on-beat",
+    "rhythm": 120,
+    "font": "inter"
+  },
+  "audio": {
+    "bgm": { "bpm": 120, "mood": "energetic" },
+    "sfxSet": ["tick", "reveal"],
+    "voice": { "mode": "none", "lang": "zh" },
+    "subtitles": { "kind": "zh" }
+  },
+  "beatMap": {
+    "rule": "时间和地点同屏留足阅读时间，亮点逐条切入，报名入口定格至片尾",
+    "notes": ["第 1 拍：活动名、日期、时间和地点", "第 9 拍：亮点一", "第 16 拍：亮点二", "第 23 拍：确认参加和报名入口"]
+  },
+  "defaults": {
+    "type": 1,
+    "style": 0,
+    "palette": 2,
+    "flow": 0,
+    "durationSec": 15,
+    "beatBpm": 120,
+    "subtitle": "zh",
+    "aspect": "9:16"
+  }
+}
