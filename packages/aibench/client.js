@@ -26,19 +26,74 @@ window.__ModuleLoader__.load({
 
     const BASE = '/aibench-api'
     const BRAND = 'AiMotion'
+    const EXPLAINER = 'aibench-explainer'
 
     // ---- copy: read the Client locale service, fall back to Chinese ----
     const I18N = {
       zh: {
+        navCreate: "新建视频",
+        navProjects: "我的项目",
+        navTools: "工具",
+        manageAgents: "管理创作助手",
+        manageAgentsHint: "查看模板或设置助手的默认模型。",
+        manageForge: "自制创作助手",
+        manageForgeHint: "为常做的视频类型创建一套模板和流程。",
+        manageSettings: "设置",
+        manageSettingsHint: "查看出片环境，切换界面语言。",
+        createTitle: "新建视频",
+        createIntro: "写一句你想做的视频，AiMotion 会帮你写分镜并生成预览。",
+        createAgain: "再做一版",
+        createMode: "制作模式",
+        createTemplate: "模板模式",
+        createTemplateHint: "套用现成样式，适合第一次用",
+        createFreeHint: "让模型设计画面",
+        createFreeUnavailable: "需要安装科普解说助手",
+        createFreeRule: "自由模式目前使用科普解说助手，失败时会改用模板。",
+        createModel: "本次使用的模型",
+        createAuto: "自动（推荐）",
+        catalogLoading: "正在读取已配置的文本模型…",
+        catalogEmpty: "暂无已配置的文本模型。模板模式可以用本地分镜。",
+        catalogPartial: "部分通道的模型列表未能加载。",
+        catalogFailed: "暂时读不到模型列表。",
+        catalogMissing: "上次选的模型已不可用，请改选「自动」或其他模型。",
+        createBrief: "你想做什么视频？",
+        createPromptExample: "做一支 15 秒竖屏短片，用三个镜头解释为什么海水是咸的。",
+        createTryExample: "填入示例",
+        createOptions: "更多出片选项",
+        createRandom: "随机选模板",
+        createKeepLayout: "保留当前模板",
+        createWorking: "正在写分镜…",
+        createPlanning: "分镜完成后会在工作室开始生成预览。",
+        createAllProjects: "查看全部",
+        createNoTemplates: "当前没有可用模板。在「工具」里安装一个创作助手即可开始。",
+        createRenderMissing: "本机渲染工具未就绪。可以先写分镜，工具就绪后再导出。",
+        createFallback: "自由模式未能出片，本次已切换到模板。",
+        createLocalResult: "有步骤改用本地分镜，仍可预览和导出。",
+        previewTitle: "预览与导出",
+        previewModel: "指定模型",
+        previewGenerate: "生成预览",
+        previewExport: "导出高清 MP4",
+        previewDownload: "下载高清 MP4",
+        previewInProgress: "正在生成视频",
+        previewProgressHint: "视频完成后会显示在这里。",
+        previewEmpty: "还没有视频预览",
+        previewEmptyHint: "可以先生成预览，也可以直接导出高清。",
+        previewNoProject: "先写一句需求或从模板创建视频。",
+        previewFailed: "视频渲染失败。可展开错误详情后重试。",
+        previewInterrupted: "上次渲染已中断，请重新生成。",
+        previewDirty: "项目已修改，请重新生成预览或导出。",
+        studioFineTune: "精细调整",
+        studioTemplates: "模板与画面",
+        studioApplyTemplate: "用此模板新建项目",
         launcher: 'AiMotion',
         title: 'AiMotion',
-        subtitle: '本地渲染，参数化，不生图不生视频',
+        subtitle: '动效视频工作室',
         close: '关闭',
         refresh: '刷新',
         loading: '读取中…',
         offline: '无法连接本机服务（/aibench-api 无响应）',
         wallTitle: '创作台',
-        wallHint: '选择一个 Agent 开始创作，每个 Agent 有独立的动效风格。',
+        wallHint: '选择助手来浏览模板或调整它的默认设置。',
         back: '创作台',
         library: '项目库',
         forge: '造 Agent',
@@ -129,7 +184,7 @@ window.__ModuleLoader__.load({
         dataDir: '数据目录',
         templatesTitle: '模板',
         noTemplate: '这个 Agent 还没有模板。',
-        paramsTitle: '7 个设置项',
+        paramsTitle: '视频设置',
         studioEditing: '字幕与镜头清单',
         studioVisual: '风格与配色',
         studioTiming: '时长、画幅与节奏',
@@ -172,13 +227,13 @@ window.__ModuleLoader__.load({
         done: '已出片',
         failedState: '上次失败',
         openProject: '继续',
-        shotKindHook: '钩子',
-        shotKindProcess: '展开',
+        shotKindHook: '开头',
+        shotKindProcess: '正片',
         shotKindCta: '收尾',
         navAgents: 'Agent',
         navStudio: 'Studio 工作室',
-        navTasks: 'Task 任务',
-        navSettings: 'Setting 设置',
+        navTasks: '出片任务',
+        navSettings: '设置',
         navCollapse: '收起导航栏',
         navExpand: '展开导航栏',
         studioTitle: 'Studio 工作室',
@@ -187,17 +242,17 @@ window.__ModuleLoader__.load({
         studioEmptyInstallHint: '先安装一个内置 Agent，再从模板开始创作。',
         studioExample: '试用示例',
         studioHint: '选择 Agent 和模板开始创作，或继续最近的项目。',
-        taskTitle: 'Task 任务',
+        taskTitle: '出片任务',
         taskHint: '渲染任务队列，单帧预览与成片导出都记在这里',
         taskEmpty: '还没有渲染任务',
         taskEmptyHint: '在 Studio 运行单帧预览或导出成片后，任务会显示在这里。',
-        goToStudio: '前往 Studio',
+        goToStudio: '查看我的项目',
         taskCol: '任务',
         taskKindStill: '单帧',
         taskKindRender: '成片',
         taskRunning: '进行中',
         taskNoJob: '没有任务在跑',
-        settingTitle: 'Setting 设置',
+        settingTitle: '设置',
         settingHint: '只读信息来自 /panel/info，偏好项保存在 settings.json',
         settingData: '数据目录',
         settingRender: '出片工具',
@@ -246,9 +301,63 @@ window.__ModuleLoader__.load({
         forgeFailed: '造 Agent 失败',
       },
       en: {
+        navCreate: "New video",
+        navProjects: "My projects",
+        navTools: "Tools",
+        manageAgents: "Manage creators",
+        manageAgentsHint: "Browse templates or set a creator’s preferred model.",
+        manageForge: "Make a creator",
+        manageForgeHint: "Save a template and workflow for a kind of video you make often.",
+        manageSettings: "Settings",
+        manageSettingsHint: "Check the render environment or change the language.",
+        createTitle: "New video",
+        createIntro: "Describe your video in one sentence. AiMotion will write the shots and render a preview.",
+        createAgain: "Make another version",
+        createMode: "Creation mode",
+        createTemplate: "Template mode",
+        createTemplateHint: "Use a ready-made style",
+        createFreeHint: "Let the model design each shot",
+        createFreeUnavailable: "Requires the Explainer creator",
+        createFreeRule: "Free mode uses Explainer. If it fails, AiMotion falls back to a template.",
+        createModel: "Model for this video",
+        createAuto: "Automatic (recommended)",
+        catalogLoading: "Loading configured text models…",
+        catalogEmpty: "No text models are configured. Template mode can use a local storyboard.",
+        catalogPartial: "Some model providers could not be loaded.",
+        catalogFailed: "The model list is temporarily unavailable.",
+        catalogMissing: "The selected model is unavailable. Choose Automatic or another model.",
+        createBrief: "What video do you want to make?",
+        createPromptExample: "Make a 15-second vertical video explaining why the sea is salty in three shots.",
+        createTryExample: "Use example",
+        createOptions: "More creation options",
+        createRandom: "Pick a random template",
+        createKeepLayout: "Keep the current template",
+        createWorking: "Writing shots…",
+        createPlanning: "The studio starts rendering a preview once the shots are ready.",
+        createAllProjects: "See all",
+        createNoTemplates: "No templates are available. Install a creator in Tools to get started.",
+        createRenderMissing: "The renderer is unavailable. You can draft a storyboard and export when it’s ready.",
+        createFallback: "Free mode could not finish. This video uses a template.",
+        createLocalResult: "Some steps used a local storyboard. You can still preview and export.",
+        previewTitle: "Preview and export",
+        previewModel: "Selected model:",
+        previewGenerate: "Render preview",
+        previewExport: "Export full-resolution MP4",
+        previewDownload: "Download MP4",
+        previewInProgress: "Rendering video",
+        previewProgressHint: "The video will appear here when it finishes.",
+        previewEmpty: "No video preview yet",
+        previewEmptyHint: "Render a preview or export at full resolution.",
+        previewNoProject: "Describe a video or start from a template.",
+        previewFailed: "The video couldn’t render. Open the error details, then try again.",
+        previewInterrupted: "The previous render stopped. Start another render to continue.",
+        previewDirty: "The project changed. Render a new preview or export.",
+        studioFineTune: "Fine-tune the video",
+        studioTemplates: "Template and look",
+        studioApplyTemplate: "Start a new project with this template",
         launcher: 'AiMotion',
         title: 'AiMotion',
-        subtitle: 'Local render · parametric · no AI media generation',
+        subtitle: 'Motion video studio',
         close: 'Close',
         refresh: 'Refresh',
         loading: 'Loading…',
@@ -345,7 +454,7 @@ window.__ModuleLoader__.load({
         dataDir: 'Data dir',
         templatesTitle: 'Templates',
         noTemplate: 'This agent has no templates yet.',
-        paramsTitle: '7 settings',
+        paramsTitle: 'Video settings',
         look: 'Look',
         studioEditing: 'Subtitles and shot list',
         studioVisual: 'Look and palette',
@@ -407,7 +516,7 @@ window.__ModuleLoader__.load({
         taskHint: 'Render queue · both still previews and video exports land here',
         taskEmpty: 'No render tasks yet',
         taskEmptyHint: 'Run a frame preview or export a video in Studio to see the task here.',
-        goToStudio: 'Go to Studio',
+        goToStudio: 'See my projects',
         taskCol: 'Task',
         taskKindStill: 'Still',
         taskKindRender: 'Video',
@@ -694,16 +803,6 @@ window.__ModuleLoader__.load({
       '.abx-crumb-btn:hover{background:var(--abx-well);}',
       '.abx-crumb-sep{opacity:.45;}',
       '.abx-crumb-cur{color:var(--abx-ink);font-weight:600;}',
-      '.abx-studio{flex:1;display:grid;grid-template-columns:205px minmax(0,1fr) 230px;gap:0;min-height:0;overflow:hidden;}',
-      '.abx-col{display:flex;flex-direction:column;gap:var(--abx-space-sm);padding:var(--abx-space-sm);overflow:auto;min-width:0;min-height:0;background:var(--abx-well);}',
-      '.abx-studio[data-assistant-open="false"]{grid-template-columns:205px minmax(0,1fr) 38px;}',
-      '.abx-studio[data-assistant-open="false"] .abx-col-right{overflow:hidden;padding:var(--abx-space-xs) var(--abx-space-2xs);align-items:center;}',
-      '.abx-assistant-toggle{width:100%;min-height:32px;display:flex;align-items:center;justify-content:center;gap:var(--abx-space-xs);border:0;background:transparent;color:var(--abx-signal);font:inherit;font-size:var(--abx-label);padding:var(--abx-space-2xs);cursor:pointer;border-radius:var(--abx-control);}',
-      '.abx-studio[data-assistant-open="false"] .abx-assistant-toggle span{writing-mode:vertical-rl;}',
-      '.abx-studio[data-assistant-open="false"] .abx-assistant-content{display:none;}',
-      '.abx-assistant-content{display:flex;flex-direction:column;gap:var(--abx-space-xs);flex:1;min-height:0;}',
-      '.abx-col-left{border-right:1px solid var(--abx-rule);}',
-      '.abx-col-right{border-left:1px solid var(--abx-rule);}',
       '.abx-sec-h{font-size:var(--abx-title);font-weight:600;color:var(--abx-ink);display:flex;align-items:center;flex-wrap:wrap;gap:var(--abx-space-xs);}',
       '.abx-tpl{width:100%;height:52px;white-space:nowrap;text-align:left;font:inherit;line-height:1.2;color:var(--abx-ink);border:1px solid var(--abx-rule);border-radius:var(--abx-control);padding:var(--abx-space-xs);cursor:pointer;background:var(--abx-sheet);}',
       '.abx-tpl:hover{border-color:var(--abx-edge);}',
@@ -714,15 +813,10 @@ window.__ModuleLoader__.load({
       '.abx-seg-btn{border:1px solid var(--abx-rule);background:var(--abx-sheet);color:var(--abx-muted);font:inherit;font-size:var(--abx-label);line-height:1.25;padding:var(--abx-space-xs) var(--abx-space-xs);border-radius:var(--abx-control);cursor:pointer;}',
       '.abx-seg-btn:hover{border-color:var(--abx-edge);}',
       '.abx-seg-btn[data-on="true"]{border-color:var(--abx-signal);color:var(--abx-signal);font-weight:600;}',
-      '.abx-center{display:flex;flex-direction:column;gap:var(--abx-space-sm);padding:var(--abx-space-md);overflow:auto;min-width:0;min-height:0;}',
       '.abx-stage{position:relative;flex:none;width:min(100%, calc(72vh * 16 / 9));min-height:0;aspect-ratio:16/9;margin-inline:auto;border:1px solid var(--abx-rule);border-radius:var(--abx-card);background:var(--abx-void);overflow:hidden;display:flex;align-items:center;justify-content:center;}',
       '.abx-stage[data-aspect="9:16"]{aspect-ratio:9/16;width:min(100%, calc(72vh * 9 / 16));}',
       '.abx-stage[data-aspect="1:1"]{aspect-ratio:1/1;width:min(100%, 72vh);}',
       '.abx-stage img{width:100%;height:100%;object-fit:contain;display:block;}',
-      '.abx-playbar{display:flex;align-items:center;gap:var(--abx-space-xs);font-size:var(--abx-label);color:var(--abx-muted);font-variant-numeric:tabular-nums;}',
-      '.abx-track{position:relative;flex:1;height:4px;border-radius:2px;background:var(--abx-rule);}',
-      '.abx-track-fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--abx-signal);}',
-      '.abx-track-head{position:absolute;top:-3px;width:2px;height:10px;background:var(--abx-signal);}',
       '.abx-actrow{display:flex;align-items:center;gap:var(--abx-space-xs);flex-wrap:wrap;}',
       '.abx-shots{flex:none;display:flex;flex-direction:column;gap:var(--abx-space-2xs);border:1px solid var(--abx-rule);border-radius:var(--abx-card);overflow:hidden;}',
       '.abx-shot{display:grid;grid-template-columns:20px 52px minmax(0,1fr) auto;align-items:center;gap:var(--abx-space-xs);padding:var(--abx-space-2xs) var(--abx-space-xs);font-size:var(--abx-label);background:var(--abx-sheet);}',
@@ -732,15 +826,11 @@ window.__ModuleLoader__.load({
       '.abx-shot-c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--abx-ink);}',
       '.abx-shot-r{font-variant-numeric:tabular-nums;color:var(--abx-muted);}',
       '.abx-note{font-size:var(--abx-label);color:var(--abx-muted);line-height:1.6;border:1px dashed var(--abx-edge);border-radius:var(--abx-card);padding:var(--abx-space-xs) var(--abx-space-xs);}',
-      '.abx-chat{display:flex;flex-direction:column;gap:var(--abx-space-xs);flex:1;min-height:0;overflow:auto;}',
-      '.abx-bubble{font-size:var(--abx-label);line-height:1.6;padding:var(--abx-space-xs) var(--abx-space-xs);border-radius:var(--abx-control);background:var(--abx-sheet);border:1px solid var(--abx-rule);}',
-      '.abx-bubble[data-me="true"]{background:var(--abx-well);}',
       '.abx-inputrow{display:flex;gap:var(--abx-space-xs);align-items:center;}',
       '.abx-input{flex:1;border:1px solid var(--abx-field-edge);border-radius:var(--abx-control);padding:var(--abx-space-xs) var(--abx-space-xs);font:inherit;font-size:var(--abx-body);background:var(--abx-sheet);color:var(--abx-ink);min-width:0;min-height:36px;}',
       '.abx-job{font-size:var(--abx-label);color:var(--abx-muted);line-height:1.6;}',
       '.abx-progress{height:3px;border-radius:2px;background:var(--abx-rule);overflow:hidden;}',
       '.abx-progress-fill{height:100%;background:var(--abx-signal);}',
-      '.abx-video{width:100%;border-radius:var(--abx-card);display:block;margin-top:var(--abx-space-2xs);}',
       // ---- modal (install / uninstall / configure / one-click) ----
       '.abx-mask{position:absolute;inset:0;background:var(--abx-scrim);display:flex;align-items:center;justify-content:center;padding:var(--abx-space-lg);z-index:5;}',
       '.abx-modal{width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;background:var(--abx-well);border-radius:var(--abx-card);overflow:hidden;box-shadow:0 18px 48px var(--abx-modal-shadow);}',
@@ -814,10 +904,6 @@ window.__ModuleLoader__.load({
       '.abx-empty-title{margin:0;font-size:16px;line-height:1.35;color:var(--abx-ink);}',
       '.abx-empty-action p{margin:0;max-width:48ch;}',
       '.abx-task-empty{flex:1;min-height:200px;border:0;background:none;}',
-      '.abx-agent-start{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--abx-space-sm);align-items:center;padding:var(--abx-space-md);border-radius:var(--abx-card);background:var(--abx-well);}',
-      '.abx-agent-start .abx-textarea{min-height:44px;max-height:90px;resize:vertical;}',
-       '.abx-agent-start .abx-btn{min-height:44px;}',
-       '.abx-agent-start .abx-warn{grid-column:1 / -1;overflow-wrap:anywhere;}',
       '.abx-wall-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:var(--abx-space-md);}',
       '.abx-wall-cards .abx-agentcard{padding:var(--abx-space-md);gap:var(--abx-space-sm);}',
       '.abx-task-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:var(--abx-space-sm);border-radius:var(--abx-card);background:var(--abx-sheet);box-shadow:var(--abx-lift);}',
@@ -832,8 +918,7 @@ window.__ModuleLoader__.load({
       '.abx-task-card-actions{display:flex;gap:var(--abx-space-xs);margin-top:auto;padding-top:var(--abx-space-2xs);}',
       '.abx-task-card-actions .abx-btn{flex:0 0 auto;text-decoration:none;}',
       '.abx-project-row{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;}',
-      '@container abx-shell (max-width:880px){.abx-studio,.abx-studio[data-assistant-open="false"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:auto;align-content:start;}.abx-studio .abx-center{grid-column:1 / -1;grid-row:1;}.abx-studio .abx-col,.abx-studio .abx-center{overflow:visible;}.abx-col-left{border-right:none;}.abx-studio[data-assistant-open="false"] .abx-assistant-toggle span{writing-mode:horizontal-tb;}.abx-studio .abx-col{border-top:1px solid var(--abx-rule);}.abx-studio[data-assistant-open="false"] .abx-col-right{padding:var(--abx-space-sm);}}',
-      '@container abx-shell (max-width:540px){.abx-studio,.abx-studio[data-assistant-open="false"]{grid-template-columns:minmax(0,1fr);}.abx-col-right{border-left:none;}.abx-stage-empty{gap:var(--abx-space-2xs);padding:var(--abx-space-xs);}.abx-shot{grid-template-columns:20px minmax(0,1fr) auto;}.abx-shot-c{grid-row:2;grid-column:2 / -1;white-space:normal;overflow-wrap:anywhere;}}',
+      '@container abx-shell (max-width:540px){.abx-stage-empty{gap:var(--abx-space-2xs);padding:var(--abx-space-xs);}.abx-shot{grid-template-columns:20px minmax(0,1fr) auto;}.abx-shot-c{grid-row:2;grid-column:2 / -1;white-space:normal;overflow-wrap:anywhere;}}',
       // ---- forge ----
       '.abx-forge{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--abx-space-md);align-items:start;max-width:1200px;}',
       '.abx-forge-main{display:flex;flex-direction:column;gap:var(--abx-space-sm);min-width:0;}',
@@ -891,8 +976,150 @@ window.__ModuleLoader__.load({
       '.abx-stage-empty .abx-style-sample{width:min(100%,152px);height:clamp(20px,8cqi,64px);flex:none;}',
       '.abx-stage-empty .abx-template-name{font-size:var(--abx-title);overflow-wrap:anywhere;}',
       '.abx-stage-empty p{margin:0;color:var(--abx-muted);font-size:var(--abx-label);}',
-      '@container abx-content (max-width:560px){.abx-agent-start{grid-template-columns:minmax(0,1fr);}.abx-task-stat{padding-inline:var(--abx-space-md);}.abx-page,.abx-body{padding:var(--abx-space-md);}.abx-forge{grid-template-columns:minmax(0,1fr);}}',
+      '@container abx-content (max-width:560px){.abx-task-stat{padding-inline:var(--abx-space-md);}.abx-page,.abx-body{padding:var(--abx-space-md);}.abx-forge{grid-template-columns:minmax(0,1fr);}}',
       '@container abx-shell (max-width:540px){.abx-main{flex-direction:column;}.abx-nav,.abx-nav[data-collapsed="true"]{flex-direction:row;width:100%;border-right:0;border-bottom:1px solid var(--abx-rule);}.abx-nav-btn{width:auto;}.abx-nav-foot{margin:0 0 0 auto;}.abx-nav-sep{display:none;}.abx-head .abx-sub{display:none;}}',
+      `/* One scroll container for the creation form and the playback area. */
+.abx-shell { -webkit-tap-highlight-color: transparent; }
+.abx-shell :is(button, a, label, summary, select) { -webkit-tap-highlight-color: transparent; }
+.abx-shell :is(button, a, summary):focus:not(:focus-visible) { outline: none; }
+.abx-shell .abx-btn { min-height: 44px; white-space: normal; text-align: center; text-decoration: none; }
+.abx-shell .abx-x { width: 44px; height: 44px; }
+.abx-head { padding-block: 4px; }
+.abx-nav .abx-nav-btn { min-height: 44px; }
+.abx-nav-btn[aria-current='page'] { font-weight: 700; }
+.abx-tools-back { padding-inline: 8px; min-height: 44px; }
+.abx-create-page { max-width: 780px; gap: 16px; }
+.abx-create-lead { flex: none; }
+.abx-create-lead h1 { font-size: clamp(24px, 3.5cqi, 36px); letter-spacing: -.025em; }
+.abx-create-lead p { margin: 4px 0 0; color: var(--abx-muted); max-width: 50ch; }
+.abx-create-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  flex: none;
+  padding: clamp(12px, 2.5cqi, 24px);
+  border: 1px solid var(--abx-edge);
+  border-radius: var(--abx-card);
+  background: var(--abx-sheet);
+}
+.abx-create-fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+.abx-create-fieldset legend { padding: 0; margin-bottom: 6px; }
+.abx-create-fieldset legend, .abx-create-field > label { font-weight: 650; color: var(--abx-ink); }
+.abx-create-field { display: grid; gap: 4px; min-width: 0; }
+.abx-create-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.abx-create-mode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 9px 10px;
+  min-height: 54px;
+  border: 1px solid var(--abx-field-edge);
+  border-radius: var(--abx-control);
+  background: var(--abx-sheet);
+  cursor: pointer;
+}
+.abx-create-mode[data-on='true'] { border-color: var(--abx-signal); background: var(--abx-selection); }
+.abx-create-mode:has(input:focus-visible) { outline: 2px solid var(--abx-signal); outline-offset: 2px; }
+.abx-create-mode:has(input:disabled) { opacity: .68; cursor: default; }
+.abx-create-mode input { inline-size: 16px; block-size: 16px; margin: 3px 0 0; accent-color: var(--abx-accent); }
+.abx-create-mode strong, .abx-create-mode small { display: block; overflow-wrap: anywhere; }
+.abx-create-mode strong { font-size: 14px; line-height: 1.3; }
+.abx-create-mode small { margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--abx-muted); }
+.abx-create-form :is(select, textarea) { width: 100%; min-height: 44px; font-size: 16px; }
+.abx-create-form textarea { min-height: 72px; resize: vertical; }
+.abx-create-help { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--abx-muted); font-size: 13px; }
+.abx-create-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--abx-muted); overflow-wrap: anywhere; }
+.abx-create-note.abx-warn { color: var(--abx-danger); }
+.abx-create-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.abx-create-actions [data-primary='true'] { min-inline-size: 8em; }
+.abx-create-options { border-top: 1px solid var(--abx-rule); }
+.abx-create-options > summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--abx-muted); }
+.abx-create-option-body, .abx-create-skill-list { display: grid; gap: 8px; }
+.abx-create-option-body > label { min-height: 44px; display: flex; gap: 8px; align-items: center; }
+.abx-create-option-body input { accent-color: var(--abx-accent); }
+.abx-create-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.abx-work-heading { font-size: var(--abx-title); line-height: 1.35; margin: 0; font-weight: 700; }
+.abx-create-recent { flex: none; display: grid; gap: 8px; }
+.abx-create-recent .abx-recent-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 44px; }
+.abx-tools-page { max-width: 780px; }
+.abx-tools-list { display: grid; gap: 10px; }
+.abx-tool-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--abx-sheet);
+  color: var(--abx-ink);
+  border: 1px solid var(--abx-edge);
+  border-radius: var(--abx-control);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.abx-tool-link:hover { border-color: var(--abx-signal); }
+.abx-tool-link svg { flex: none; }
+.abx-tool-link strong, .abx-tool-link small { display: block; }
+.abx-tool-link small { font-size: 13px; color: var(--abx-muted); margin-top: 2px; }
+.abx-workspace { gap: 16px; }
+.abx-work-grid {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+.abx-work-preview {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(12px, 2.5cqi, 24px);
+  border: 1px solid var(--abx-edge);
+  border-radius: var(--abx-card);
+  background: var(--abx-well);
+}
+.abx-work-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.abx-work-metadata { font-family: var(--abx-mono); font-size: 13px; color: var(--abx-muted); }
+.abx-work-preview .abx-stage { width: 100%; border-radius: var(--abx-control); }
+.abx-work-preview .abx-stage[data-aspect='9:16'] { width: min(100%, 245px); }
+.abx-work-preview .abx-stage[data-aspect='1:1'] { width: min(100%, 350px); }
+.abx-work-preview .abx-stage video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.abx-work-preview .abx-stage-empty { align-items: center; text-align: center; padding: 10px; }
+.abx-work-progress { width: 100%; height: 8px; accent-color: var(--abx-accent); }
+.abx-workspace > .abx-disclosure { flex: none; }
+.abx-workspace .abx-disclosure > summary { min-height: 44px; align-content: center; }
+.abx-fine-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.abx-fine-controls { min-width: 0; display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.abx-fine-controls legend { padding: 0; font-weight: 650; }
+.abx-nav[data-collapsed='true'] .abx-nav-l { display: none; }
+.abx-crumb-cur { min-width: 0; overflow-wrap: anywhere; }
+.abx-tools-return { border-bottom: 1px solid var(--abx-rule); padding-inline: 12px; }
+.abx-shell .abx-crumb-btn { min-height: 44px; }
+.abx-work-preview { scroll-margin-block-start: 12px; }
+.abx-shell :is(.abx-work-preview, .abx-create-form):focus-visible { outline-offset: -3px; }
+.abx-fine-column { min-width: 0; display: grid; gap: 8px; }
+.abx-frame-image { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.abx-fine-column .abx-shot { width: 100%; min-height: 44px; border: 0; text-align: start; font-family: inherit; cursor: pointer; }
+.abx-fine-column .abx-shot:disabled { cursor: default; }
+.abx-workspace .abx-tpl { white-space: normal; height: auto; min-height: 44px; }
+.abx-workspace .abx-seg-btn { min-height: 44px; }
+.abx-project-row { min-height: 44px; }
+@container abx-shell (max-width: 780px) {
+  .abx-work-grid, .abx-fine-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@container abx-shell (max-width: 540px) {
+  .abx-head .abx-badge { display: none; }
+  .abx-nav[data-collapsed] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 6px; }
+  .abx-nav[data-collapsed] .abx-nav-btn { width: 100%; justify-content: center; font-size: 12px; padding-inline: 2px; gap: 3px; }
+  .abx-nav[data-collapsed] .abx-nav-btn svg { display: none; }
+  .abx-nav[data-collapsed] .abx-nav-l { display: block; white-space: normal; text-align: center; }
+  .abx-nav .abx-nav-foot { display: none; }
+  .abx-page.abx-create-page, .abx-page.abx-workspace { padding: 12px; }
+  .abx-create-form { gap: 8px; }
+  .abx-create-form textarea { min-height: 68px; }
+  .abx-create-actions > *, .abx-video-actions > * { flex: 1 1 auto; }
+}
+`,
     ].join('\n')
 
     // ---------------------------------------------------------------
@@ -906,7 +1133,7 @@ window.__ModuleLoader__.load({
           'data-primary': props.primary ? 'true' : 'false',
           disabled: props.disabled,
           onClick: props.onClick,
-          type: props.type,
+          type: props.type || 'button',
           title: props.title,
         },
         props.children,
@@ -1018,6 +1245,147 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------
     // Card wall — the control panel
     // ---------------------------------------------------------------
+    // The same creation form is used on the home page and in the studio.
+    function DirectorForm(props) {
+      const { t, draft, onDraft, catalog, ready, busy, freeAvailable, loading, project, result } = props
+      const formId = React.useId()
+      const free = draft.kind === 'free'
+      const routes = catalog.routes
+      const modelMissing = !!draft.model && !routes.some((route) => `${route.provider}/${route.model}` === draft.model)
+      const canSubmit = ready && !busy && draft.prompt.trim() && !modelMissing && (!free || freeAvailable)
+      const groups = new Map()
+      for (const route of routes) {
+        if (!groups.has(route.provider)) groups.set(route.provider, [])
+        groups.get(route.provider).push(route)
+      }
+      const modeOption = (kind, title, hint, unavailable = false) => h(
+        'label',
+        { key: kind, className: 'abx-create-mode', 'data-on': draft.kind === kind ? 'true' : 'false' },
+        h('input', {
+          type: 'radio', name: `${formId}-mode`, value: kind, checked: draft.kind === kind,
+          disabled: busy || unavailable, onChange: () => onDraft({ kind }),
+        }),
+        h('span', null, h('strong', null, title), h('small', null, hint)),
+      )
+      const outdatedSelection = modelMissing && catalog.status !== 'loading'
+      const catalogNotice = catalog.status === 'loading' ? t('catalogLoading')
+        : outdatedSelection ? t('catalogMissing')
+        : catalog.status === 'error' ? t(routes.length ? 'catalogPartial' : 'catalogFailed')
+        : routes.length === 0 ? t('catalogEmpty') : ''
+      return h(
+        'form',
+        {
+          className: 'abx-create-form', 'aria-label': t(props.inStudio && project ? 'createAgain' : 'createTitle'),
+          onSubmit: (event) => {
+            event.preventDefault()
+            if (canSubmit) props.onSubmit({ ...draft, prompt: draft.prompt.trim() })
+          },
+        },
+        props.inStudio && h('h2', { className: 'abx-work-heading' }, t(project ? 'createAgain' : 'createTitle')),
+        h('fieldset', { className: 'abx-create-fieldset' },
+          h('legend', null, t('createMode')),
+          h('div', { className: 'abx-create-modes' },
+            modeOption('template', t('createTemplate'), t('createTemplateHint')),
+            modeOption('free', t('freeMode'), freeAvailable || loading ? t('createFreeHint') : t('createFreeUnavailable'), !freeAvailable),
+          ),
+        ),
+        free && freeAvailable && h('p', { className: 'abx-create-note' }, t('createFreeRule')),
+        h('div', { className: 'abx-create-field' },
+          h('label', { htmlFor: `${formId}-model` }, t('createModel')),
+          h('select', {
+            id: `${formId}-model`, className: 'abx-input', value: draft.model, disabled: busy,
+            'aria-describedby': catalogNotice ? `${formId}-models-status` : undefined,
+            onChange: (event) => onDraft({ model: event.target.value }),
+          },
+            h('option', { value: '' }, t('createAuto')),
+            modelMissing && h('option', { value: draft.model, disabled: true }, draft.model),
+            [...groups].map(([provider, entries]) => h('optgroup', { key: provider, label: provider }, entries.map((route) => {
+              const value = `${provider}/${route.model}`
+              return h('option', { key: value, value }, route.label || route.model)
+            }))),
+          ),
+          catalogNotice && h('div', { className: 'abx-create-help', id: `${formId}-models-status`, role: 'status' },
+            h('span', null, catalogNotice),
+            catalog.status === 'error' && h(Btn, { type: 'button', disabled: busy, onClick: props.onReloadModels }, t('retry')),
+          ),
+        ),
+        h('div', { className: 'abx-create-field' },
+          h('label', { htmlFor: `${formId}-brief` }, t('createBrief')),
+          h('textarea', {
+            id: `${formId}-brief`, className: 'abx-textarea', rows: 2, required: true, disabled: busy,
+            placeholder: t('createPromptExample'), value: draft.prompt,
+            onChange: (event) => onDraft({ prompt: event.target.value }),
+          }),
+        ),
+        h('div', { className: 'abx-create-actions' },
+          !props.inStudio && h(Btn, {
+            type: 'button', disabled: busy || !!draft.prompt.trim(),
+            onClick: () => onDraft({ prompt: t('createPromptExample') }),
+          }, t('createTryExample')),
+          h(Btn, { primary: true, type: 'submit', disabled: !canSubmit }, busy ? t('createWorking') : t('startMaking')),
+        ),
+        !free && h('details', { className: 'abx-create-options' },
+          h('summary', null, t('createOptions')),
+          h('div', { className: 'abx-create-option-body' },
+            h('label', null,
+              h('input', { type: 'checkbox', checked: draft.pick === 'random', disabled: busy || (!!project && draft.pin),
+                onChange: (event) => onDraft({ pick: event.target.checked ? 'random' : 'template' }) }),
+              t('createRandom'),
+            ),
+            project?.templateId && h('label', null,
+              h('input', { type: 'checkbox', checked: draft.pin, disabled: busy,
+                onChange: (event) => onDraft({ pin: event.target.checked }) }),
+              t('createKeepLayout'),
+            ),
+            props.skillsBlock,
+          ),
+        ),
+        busy && h('p', { className: 'abx-create-note', role: 'status' }, t('createPlanning')),
+        result?.error && h('p', { className: 'abx-warn abx-create-note', role: 'alert' }, result.error),
+      )
+    }
+
+    function makeCreatePage(t) {
+      return function CreatePage(props) {
+        const projects = props.projects.slice(0, 4)
+        return h('div', { className: 'abx-page abx-create-page' },
+          h('section', { className: 'abx-create-lead' },
+            h('h1', { className: 'abx-h1' }, t('createTitle')),
+            h('p', null, t('createIntro')),
+          ),
+          h(DirectorForm, { ...props.form, t }),
+          !props.form.ready && props.unavailable && h('p', { className: 'abx-create-note', role: 'status' }, props.unavailable),
+          projects.length > 0 && h('section', { className: 'abx-create-recent' },
+            h('div', { className: 'abx-create-section-heading' },
+              h('h2', { className: 'abx-work-heading' }, t('recent')),
+              h(Btn, { type: 'button', onClick: props.onAllProjects }, t('createAllProjects')),
+            ),
+            h('div', { className: 'abx-recent' }, projects.map((project) => h('button', {
+              type: 'button', key: project.id, className: 'abx-recent-row', onClick: () => props.onOpenProject(project),
+            },
+              h('span', { className: 'abx-recent-t' }, project.title || project.id),
+              h('span', { className: 'abx-recent-s', 'data-status': project.status || 'draft' }, t(`status_${project.status || 'draft'}`)),
+            ))),
+          ),
+        )
+      }
+    }
+
+    function ToolsPage({ t, sections, onSelect }) {
+      return h('div', { className: 'abx-page abx-tools-page' },
+        h('h1', { className: 'abx-h1' }, t('navTools')),
+        h('div', { className: 'abx-tools-list' }, sections.map((section) => h('button', {
+          key: section.id, type: 'button', className: 'abx-tool-link', onClick: () => onSelect(section.id),
+        },
+          navIcon(section.icon || section.id),
+          h('span', null,
+            h('strong', null, t(section.labelKey) || section.id),
+            section.hintKey && h('small', null, t(section.hintKey)),
+          ),
+        ))),
+      )
+    }
+
     function makeWall(store, t, zh) {
       function AgentCard(props) {
         const { agent } = props
@@ -1057,10 +1425,7 @@ window.__ModuleLoader__.load({
       }
 
       return function Wall(props) {
-        const [quickPrompt, setQuickPrompt] = React.useState('')
-        const { agents, panel, directorBusy, directorError } = props
-        const counts = (panel && panel.counts) || {}
-        const renderOk = panel && panel.render && panel.render.available === true
+        const { agents } = props
 
         const header = h(
           'div',
@@ -1068,7 +1433,7 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { style: { flex: 1, minWidth: 0 } },
-            h('h1', { className: 'abx-h1' }, t('wallTitle')),
+            h('h1', { className: 'abx-h1' }, t('manageAgents')),
             h('div', { className: 'abx-hint' }, t('wallHint')),
           ),
           h(Btn, { onClick: () => props.onInstall() }, `＋ ${t('installAgent')}`),
@@ -1096,87 +1461,15 @@ window.__ModuleLoader__.load({
                 h('div', { style: { marginTop: 8 } }, h(Btn, { onClick: () => props.onInstall() }, `＋ ${t('installAgent')}`)),
               )
 
-        const projects = props.projects || []
-        const statusLabel = (status) => t(`status_${status}`) || status
-
-        const recent =
-          projects.length > 0
-            ? h(
-                'div',
-                { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-                h('div', { className: 'abx-sec-h' }, t('recent')),
-                h(
-                  'div',
-                  { className: 'abx-recent' },
-                  projects.slice(0, 8).map((project) =>
-                    h(
-                      'button',
-                      {
-                        key: project.id,
-                        className: 'abx-recent-row',
-                        onClick: () => props.onOpenProject(project),
-                        title: project.brief || project.title,
-                      },
-                      h('span', { className: 'abx-recent-t' }, project.title || project.id),
-                      h('span', { className: 'abx-recent-m' }, project.templateId || ''),
-                      h('span', { className: 'abx-recent-s', 'data-status': project.status || 'draft' }, statusLabel(project.status || 'draft')),
-                    ),
-                  ),
-                ),
-              )
-            : h('section', { className: 'abx-page-section' },
-                h('h2', { className: 'abx-sec-h' }, t('recent')),
-                h('div', { className: 'abx-empty' }, t('emptyProjects')),
-              )
-
-        const foot = h(
-          'div',
-          { className: 'abx-foot' },
-          h('span', {}, `${t('agents')} `, h('b', { className: 'abx-num' }, String(agents ? agents.length : 0))),
-          h('span', {}, `${t('templates')} `, h('b', { className: 'abx-num' }, String(counts.templates || 0))),
-          h('span', {}, `${t('projects')} `, h('b', { className: 'abx-num' }, String(counts.projects || 0))),
-          h('span', {}, `${t('renderEngine')} `, h('b', null, renderOk ? t('renderReady') : t('renderMissing'))),
-          panel && panel.dataDir ? h('span', { className: 'abx-foot-path', title: panel.dataDir }, panel.dataDir) : null,
-        )
-
-        const quickStart = h(
-          'form',
-          {
-            className: 'abx-agent-start',
-            onSubmit: (event) => {
-              event.preventDefault()
-              const prompt = quickPrompt.trim()
-              if (prompt && !directorBusy) props.onQuickStart(prompt)
-            },
-          },
-          h('textarea', {
-            className: 'abx-textarea',
-            rows: 1,
-            placeholder: t('directorPromptPh'),
-            'aria-label': t('askPlaceholder'),
-            disabled: directorBusy,
-            value: quickPrompt,
-            onChange: (event) => setQuickPrompt(event.target.value),
-          }),
-          h(Btn, { primary: true, type: 'submit', disabled: directorBusy || !quickPrompt.trim() }, directorBusy ? t('directorRunning') : t('startMaking')),
-          directorError ? h('div', { className: 'abx-warn', role: 'alert' }, directorError) : null,
-        )
-
-        return h(React.Fragment, null, header, quickStart, grid, recent, foot)
+        return h(React.Fragment, null, header, grid)
       }
     }
 
     // ---------------------------------------------------------------
     // Studio — one agent's workbench
     // ---------------------------------------------------------------
-    function makeStudio(store, t) {
-      const pick = (options, value) => {
-        for (const option of options) if (String(option.value) === String(value)) return option
-        return options[0]
-      }
-
+    function makeStudio(t) {
       return function Studio(props) {
-        const [assistantOpen, setAssistantOpen] = React.useState(true)
         const [templatePrompt, setTemplatePrompt] = React.useState('')
         const [templateBusy, setTemplateBusy] = React.useState(false)
         const [templateResult, setTemplateResult] = React.useState(null)
@@ -1210,6 +1503,8 @@ window.__ModuleLoader__.load({
                       className: 'abx-tpl',
                       title: [tpl.title, `${t('track')} ${tpl.track}`, `${tpl.durationSec}${t('seconds')}`, tpl.style?.look].filter(Boolean).join(' / '),
                       'data-on': project && project.templateId === tpl.id ? 'true' : 'false',
+                      disabled: view.templatePending || props.form.busy,
+                      'aria-pressed': project?.templateId === tpl.id,
                       onClick: () => props.onPickTemplate(tpl),
                     },
                     h('span', { className: 'abx-template-name' }, tpl.title),
@@ -1218,10 +1513,12 @@ window.__ModuleLoader__.load({
               )
             : h('div', { className: 'abx-empty' }, t('noTemplate'))
 
-        const left = h(
+        const settings = h(
           'div',
-          { className: 'abx-col abx-col-left' },
-          h(SettingGroup, { title: t('templatesTitle'), initiallyOpen: true }, templateList),
+          { className: 'abx-fine-column' },
+          h('h3', { className: 'abx-work-heading' }, t('studioTemplates')),
+          h(SettingGroup, { title: t('templatesTitle'), initiallyOpen: true },
+            h('p', { className: 'abx-create-note' }, t('studioApplyTemplate')), templateList),
           h(SettingGroup, { title: zh ? 'AI 设计模板' : 'Design a template with AI' },
             h('form', {
               className: 'abx-field',
@@ -1252,7 +1549,8 @@ window.__ModuleLoader__.load({
               : h('div', { className: 'abx-hint', role: 'alert' }, templateResult.error)),
             ),
           ),
-          h('div', { className: 'abx-sec-h' }, t('paramsTitle')),
+          project && h('fieldset', { className: 'abx-fine-controls', disabled: view.paramsSaving || view.stillLoading || view.renderPending || view.job?.status === 'running' },
+            h('legend', null, t('paramsTitle')),
           h(SettingGroup, { title: t('studioVisual') },
             h(
               'div',
@@ -1335,383 +1633,124 @@ window.__ModuleLoader__.load({
               h(Seg, { label: t('flow'), options: FLOWS, value: params.flow, zh, onChange: (value) => setParam({ flow: value }) }),
             ),
           ),
+          ),
         )
 
-        // ---- center: stage + controls + shot table ----
-        const aspect = (params && params.aspect) || '16:9'
-        const activeTemplate = project ? templates.find((tpl) => tpl.id === project.templateId) : templates[0]
-        const lookIndex = params.style ?? activeTemplate?.defaults?.style
-        const activeLook = LOOKS.find((option) => String(option.value) === String(lookIndex))
-        const styleLabel = activeLook ? label(activeLook) : activeTemplate?.style?.look
-        const templateName = activeTemplate?.title || project?.templateId || t('noTemplate')
+        const aspect = params.aspect || '16:9'
+        const storyboardShots = storyboard?.shots || []
+        const totalFrames = storyboard?.totalFrames || 0
+        const fps = storyboard?.fps || 30
+        const currentFrame = still?.frame ?? 0
+        const previewBusy = job?.status === 'running' || view.renderPending
+        const savedVideo = project?.outputs?.video
+        const mediaPrefix = project ? `/aibench-api/media/${encodeURIComponent(project.id)}/` : null
+        const videoUrl = savedVideo?.url
+        const mediaFile = mediaPrefix && typeof videoUrl === 'string' && videoUrl.startsWith(mediaPrefix)
+          ? videoUrl.slice(mediaPrefix.length)
+          : ''
+        const video = !view.previewDirty && /^[\w.-]+\.mp4$/.test(mediaFile) && !mediaFile.includes('..') ? savedVideo : null
+        const finalVideo = video?.quality === 'final'
+        const fallback = project && (
+          (project.origin?.freeMode && !project.freeMode) ||
+          (project.freeMode && video?.renderMode === 'template')
+        )
+        const localPlan = project?.origin?.source === 'local' || project?.origin?.script?.source === 'local'
+        const canRender = !!project && props.renderOk && !previewBusy && !view.loadingProject && !view.paramsSaving && !view.stillLoading
+        const previewFrame = (frame) => props.onPreview(frame)
+        const title = project?.title || t('studioTitle')
+        const info = storyboard ? `${formatDuration(storyboard.durationSec)}  ·  ${aspect}` : (project ? aspect : '')
+        const previewRef = React.useRef(null)
+        React.useEffect(() => {
+          if (view.focusPreview) previewRef.current?.focus()
+        }, [view.focusPreview, project?.id])
+        const progress = Math.min(100, Math.max(0, Number(job?.progress) || 0))
+        const renderError = view.renderError || job?.error
+        const model = project?.origin?.model
+        const modelLabel = model && (props.form.catalog.routes.find((route) => `${route.provider}/${route.model}` === model)?.label || model)
         const stage = h(
           'div',
-          { className: 'abx-stage', 'data-aspect': aspect, 'data-placeholder': still?.url ? undefined : 'true' },
-          still?.url
-            ? h('img', { src: still.url, alt: t('preview'), key: still.url })
-            : h(
-                'div',
-                { className: 'abx-stage-empty abx-style', 'data-look': SAMPLE_LOOKS[lookIndex] },
-                h(StyleSample),
-                h('strong', { className: 'abx-template-name' }, templateName),
-                styleLabel ? h('p', null, styleLabel) : null,
-                h('p', { role: 'status' }, view.stillLoading ? t('renderingHint') : t('preview')),
+          { className: 'abx-stage', 'data-aspect': aspect, 'data-placeholder': video || still?.url ? undefined : 'true' },
+          video
+            ? h('video', { key: video.url, src: video.url, controls: true, playsInline: true, preload: 'metadata', 'aria-label': t('previewTitle') })
+            : still?.url
+              ? h('img', { src: still.url, alt: t('preview') })
+              : h('div', { className: 'abx-stage-empty' },
+                h('strong', null, t(previewBusy ? 'previewInProgress' : 'previewEmpty')),
+                h('p', null, t(previewBusy ? 'previewProgressHint' : project ? 'previewEmptyHint' : 'previewNoProject')),
               ),
         )
-
-        const totalFrames = storyboard ? storyboard.totalFrames : 0
-        const fps = (storyboard && storyboard.fps) || 30
-        const beatFrames = storyboard ? storyboard.beatFrames : 0
-        const currentFrame = (still && Number.isFinite(still.frame) ? still.frame : 0) || 0
-        const progressPct = totalFrames > 0 ? Math.min(100, (currentFrame / totalFrames) * 100) : 0
-
-        const playbar = h(
-          'div',
-          { className: 'abx-playbar' },
-          h('span', {}, `${formatDuration(currentFrame / fps)} / ${formatDuration(totalFrames / fps)}`),
-          h(
-            'div',
-            { className: 'abx-track' },
-            h('div', { className: 'abx-track-fill', style: { width: `${progressPct}%` } }),
-            h('div', { className: 'abx-track-head', style: { left: `${progressPct}%` } }),
+        const preview = h('section', { ref: previewRef, tabIndex: -1, className: 'abx-work-preview', 'aria-label': t('previewTitle') },
+          h('div', { className: 'abx-create-section-heading' },
+            h('h2', { className: 'abx-work-heading' }, t('previewTitle')),
+            info && h('span', { className: 'abx-work-metadata' }, info),
           ),
-          h('span', {}, `${currentFrame} / ${totalFrames}`),
-        )
-
-        const acts = h(
-          'div',
-          { className: 'abx-actrow' },
-          h(Btn, { primary: true, disabled: view.stillLoading || !project, onClick: () => props.onPreview(currentFrame) }, t('preview')),
-          h(Btn, { disabled: view.stillLoading || !project, onClick: () => props.onPreview(Math.max(0, currentFrame - beatFrames)) }, t('prevFrame')),
-          h(Btn, { disabled: view.stillLoading || !project, onClick: () => props.onPreview(Math.min(Math.max(0, totalFrames - 1), currentFrame + beatFrames)) }, t('nextFrame')),
-          h('span', { style: { flex: 1 } }),
-          h(Btn, { disabled: view.stillLoading || !project, onClick: () => props.onPreview(currentFrame, true) }, t('replan')),
-        )
-
-        const shotRows =
-          storyboard && storyboard.shots && storyboard.shots.length > 0
-            ? h(
-                'div',
-                { className: 'abx-shots' },
-                storyboard.shots.map((shot) =>
-                  h(
-                    'div',
-                    {
-                      key: `${shot.index}-${shot.kind}`,
-                      className: 'abx-shot',
-                      'data-on':
-                        currentFrame >= shot.from && currentFrame < shot.from + shot.durationFrames ? 'true' : 'false',
-                    },
-                    h('span', { className: 'abx-shot-n' }, String(shot.index).padStart(2, '0')),
-                    h('span', { className: 'abx-shot-k' }, shotKindLabel(shot.kind, zh)),
-                    h('span', { className: 'abx-shot-c' }, shot.copy || ''),
-                    h('span', { className: 'abx-shot-r' }, `${shot.from}–${shot.from + shot.durationFrames}`),
-                  ),
-                ),
-              )
-            : null
-
-        const note =
-          beatFrames > 0
-            ? h(
-                'div',
-                { className: 'abx-note' },
-                `${t('beatNote')}：${t('beatUnit')} ${beatFrames} ${t('frames')} @${storyboard ? storyboard.beatBpm : ''}BPM`,
-              )
-            : null
-
-        const center = h(
-          'div',
-          { className: 'abx-center' },
+          project && h('p', { className: 'abx-work-title' }, title),
+          modelLabel && h('p', { className: 'abx-create-note' }, `${t('previewModel')} ${modelLabel}`),
+          h('div', { className: 'abx-actrow abx-video-actions' },
+            !finalVideo && h(Btn, { disabled: !canRender, onClick: () => props.onRender('preview') }, t('previewGenerate')),
+            finalVideo
+              ? h('a', { className: 'abx-btn', 'data-primary': 'true', href: video.url, download: '' }, t('previewDownload'))
+              : h(Btn, { primary: true, disabled: !canRender, onClick: () => props.onRender('final') }, t('previewExport')),
+          ),
           stage,
-          playbar,
-          acts,
-          storyboard
-            ? h(
-                'div',
-                { className: 'abx-sec-h' },
-                t('shotTable'),
-                 h('span', { className: 'abx-label' }, h('span', { className: 'abx-num' }, totalFrames), ` ${t('shotTotal')}`),
-              )
-            : null,
-          shotRows,
-          note,
+          previewBusy && h('div', { className: 'abx-field' },
+            h('progress', { className: 'abx-work-progress', max: 100, value: progress || undefined, 'aria-label': t('previewInProgress') }),
+            h('span', { className: 'abx-job', role: 'status' }, progress ? `${t('jobRunning')} ${progress}%` : t('jobRunning')),
+          ),
+          !previewBusy && (view.renderError || job?.status === 'failed' || (!job && project?.status === 'failed')) && h('div', { className: 'abx-warn', role: 'alert' },
+            t('previewFailed'),
+            renderError && h(JobError, { key: job?.id || 'render', error: renderError, label: t('jobErrorDetails') }),
+          ),
+          fallback && h('p', { className: 'abx-create-note', role: 'status' }, t('createFallback')),
+          localPlan && h('p', { className: 'abx-create-note' }, t('createLocalResult')),
+          view.previewDirty && h('p', { className: 'abx-create-note' }, t('previewDirty')),
+          props.renderOk === false && h('p', { className: 'abx-create-note' }, t('createRenderMissing')),
         )
 
-        // ---- right: one-click director ----
-        const lastVideo = project && project.outputs && project.outputs.video ? project.outputs.video : null
-        const busy = !!props.directorBusy
-        const result = props.directorResult
-        const agentSkills = (props.skills || []).filter((skill) => !agent || skill.agentId === agent.id)
-        const boundSkill = agentSkills.find((skill) => skill.default) || null
-        // The bound skill runs on its own, so the block leads with it as a fact
-        // rather than as a button. The other skills stay clickable because they
-        // are the escape hatch when the sentence really wants a different pipeline.
-        const skillsBlock = agentSkills.length > 0
-          ? h(
-              'div',
-              { className: 'abx-field' },
-              h(
-                'div',
-                { className: 'abx-field-l' },
-                boundSkill
-                  ? `${t('skillsDefault')} · ${boundSkill.at}`
-                  : `${t('skillsTitle')} · ${agentSkills.length}`,
+        const shotRows = storyboardShots.length > 0 && h('div', { className: 'abx-shots' }, storyboardShots.map((shot) => h(
+          'button', {
+            type: 'button', key: `${shot.index}-${shot.kind}`, className: 'abx-shot',
+            'data-on': currentFrame >= shot.from && currentFrame < shot.from + shot.durationFrames ? 'true' : 'false',
+            disabled: view.stillLoading || previewBusy || !props.renderOk,
+            onClick: () => previewFrame(shot.from + Math.floor(shot.durationFrames / 2)),
+          },
+          h('span', { className: 'abx-shot-n' }, String(shot.index).padStart(2, '0')),
+          h('span', { className: 'abx-shot-k' }, shotKindLabel(shot.kind, zh)),
+          h('span', { className: 'abx-shot-c' }, shot.copy || ''),
+          h('span', { className: 'abx-shot-r' }, formatDuration(shot.from / fps)),
+        )))
+        const details = h(SettingGroup, { title: t('studioFineTune'), initiallyOpen: !project },
+          h('div', { className: 'abx-fine-grid' },
+            settings,
+            project && h('div', { className: 'abx-fine-column' },
+              h('h3', { className: 'abx-work-heading' }, t('shotTable')),
+              h('div', { className: 'abx-actrow' },
+                h(Btn, { disabled: view.stillLoading || previewBusy || !props.renderOk, onClick: () => previewFrame(currentFrame) }, t('preview')),
+                h(Btn, { disabled: view.stillLoading || previewBusy || !props.renderOk || currentFrame <= 0, onClick: () => previewFrame(currentFrame - 1) }, t('prevFrame')),
+                h(Btn, { disabled: view.stillLoading || previewBusy || !props.renderOk || currentFrame >= totalFrames - 1, onClick: () => previewFrame(currentFrame + 1) }, t('nextFrame')),
               ),
-              boundSkill
-                ? h(
-                    'div',
-                    { className: 'abx-skill abx-skill-bound', title: boundSkill.description || '' },
-                    h('span', { className: 'abx-skill-at' }, boundSkill.at),
-                    h('span', { className: 'abx-skill-d' }, boundSkill.description || ''),
-                    h('span', { className: 'abx-skill-tag' }, t('skillsAuto')),
-                  )
-                : null,
-              agentSkills.length > (boundSkill ? 1 : 0)
-                ? h(
-                    'div',
-                    { className: 'abx-skills' },
-                    agentSkills
-                      .filter((skill) => !boundSkill || skill.id !== boundSkill.id)
-                      .map((skill) =>
-                        h(
-                          'button',
-                          {
-                            key: skill.id,
-                            className: 'abx-skill',
-                            title: skill.description || '',
-                            onClick: () => props.onInsertSkill(skill),
-                          },
-                          h('span', { className: 'abx-skill-at' }, skill.at),
-                          h('span', { className: 'abx-skill-d' }, skill.description || ''),
-                        ),
-                      ),
-                  )
-                : null,
-              h('div', { className: 'abx-hint' }, boundSkill ? t('skillsDefaultHint') : t('skillsHint')),
-            )
-          : h('div', { className: 'abx-hint' }, t('skillsEmpty'))
-
-        const chat = h(
-          'div',
-          { className: 'abx-chat' },
-          h('div', { className: 'abx-bubble' }, t('assistantHint')),
-          props.directorNote ? h('div', { className: 'abx-bubble', 'data-me': 'true' }, props.directorNote) : null,
-          result && result.project
-            ? h(
-                'div',
-                { className: 'abx-bubble' },
-                h('div', null, `${result.project.title}`),
-                h(
-                  'div',
-                  { className: 'abx-job', style: { marginTop: 4 } },
-                  `${result.director && result.director.source === 'llm' ? t('directorSourceLlm') : t('directorSourceLocal')} · ${result.project.templateId}`,
-                ),
-                result.director && result.director.skill
-                  ? h(
-                      'div',
-                      { className: 'abx-job', style: { marginTop: 2 }, title: result.director.skill.description || '' },
-                      `${t('directorSkill')} · ${result.director.skill.at}`,
-                    )
-                  : null,
-                result.director && result.director.pinned && result.director.pinned.templateId
-                  ? h(
-                      'div',
-                      { className: 'abx-job', style: { marginTop: 2 }, title: t('directorPinHint') },
-                      `${t('directorPinned')} · ${result.director.pinned.templateId}`,
-                    )
-                  : null,
-                result.director && result.director.rejected && result.director.rejected.length > 0
-                  ? h(
-                      'div',
-                      { className: 'abx-warn', style: { marginTop: 4 } },
-                      `${t('directorRejected')}: ${result.director.rejected.join(', ')}`,
-                    )
-                  : null,
-                result.director && result.director.source === 'local'
-                  ? h(
-                      'div',
-                      { className: 'abx-job', style: { marginTop: 4 }, title: result.director.error || '' },
-                      t('directorOffline'),
-                    )
-                  : null,
-              )
-            : null,
-          result && result.error ? h('div', { className: 'abx-warn' }, result.error) : null,
-        )
-
-        const composer = h(
-          'div',
-          { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-          h(
-            'div',
-            { className: 'abx-field' },
-            h('div', { className: 'abx-field-l' }, t('directorMode')),
-            h(
-              'div',
-              { className: 'abx-seg' },
-              h(
-                'button',
-                {
-                  className: 'abx-seg-btn',
-                  'data-on': props.directorMode !== 'random' ? 'true' : 'false',
-                  onClick: () => props.onDirectorMode('template'),
-                },
-                t('directorTemplate'),
-              ),
-              h(
-                'button',
-                {
-                  className: 'abx-seg-btn',
-                  'data-on': props.directorMode === 'random' ? 'true' : 'false',
-                  onClick: () => props.onDirectorMode('random'),
-                },
-                t('directorRandom'),
+              view.stillLoading && h('span', { className: 'abx-job', role: 'status' }, t('renderingHint')),
+              view.stillError && h('div', { className: 'abx-warn', role: 'alert' }, view.stillError),
+              still?.url && video && h('img', { className: 'abx-frame-image', src: still.url, alt: t('preview') }),
+              shotRows,
+              project.freeMode && project.code?.code && h(SettingGroup, { title: t('freeModeCode') },
+                h('pre', { className: 'abx-file-b', tabIndex: 0 }, project.code.code),
               ),
             ),
           ),
-          h(
-            'div',
-            { className: 'abx-field' },
-            h(
-              'button',
-              {
-                className: 'abx-seg-btn',
-                'data-on': props.directorFreeMode ? 'true' : 'false',
-                title: t('freeModeHint'),
-                onClick: () => props.onDirectorFreeMode(!props.directorFreeMode),
-              },
-              t('freeMode'),
-            ),
-            h('div', { className: 'abx-hint' }, t('freeModeHint')),
-          ),
-          // Only meaningful once a template is on screen: "pin" is what turns
-          // this box from "pick something for me" into "rewrite the words of
-          // the film I am looking at". Offering it with no project would be a
-          // switch that cannot do anything.
-          project && project.templateId
-            ? h(
-                'div',
-                { className: 'abx-field' },
-                h(
-                  'button',
-                  {
-                    className: 'abx-seg-btn',
-                    'data-on': props.directorPin ? 'true' : 'false',
-                    title: t('directorPinHint'),
-                    onClick: () => props.onDirectorPin(!props.directorPin),
-                  },
-                  `${t('directorPin')} (${project.templateId})`,
-                ),
-                h('div', { className: 'abx-hint' }, t('directorPinHint')),
-              )
-            : null,
-          h('textarea', {
-            className: 'abx-textarea',
-            placeholder: t('directorPromptPh'),
-            'aria-label': t('askPlaceholder'),
-            value: props.directorPrompt || '',
-            disabled: busy,
-            onChange: (event) => props.onDirectorPrompt(event.target.value),
-          }),
-          h(
-            'div',
-            { className: 'abx-inputrow' },
-            h(Btn, {
-              primary: true,
-              disabled: busy || !String(props.directorPrompt || '').trim(),
-              onClick: () =>
-                props.onDirector(
-                  String(props.directorPrompt || '').trim(),
-                  props.directorMode || 'template',
-                  props.directorPin && project && project.templateId ? project.templateId : '',
-                  !!props.directorFreeMode,
-                ),
-            }, busy ? t('directorRunning') : t('director')),
-          ),
         )
-
-        const jobLine = job
-          ? h(
-              'div',
-              { className: 'abx-job' },
-              `${job.status === 'done' ? t('jobDone') : job.status === 'failed' ? t('jobFailed') : t('jobRunning')} (${job.progress || 0}%)`,
-            )
-          : null
-
-        const preview = h(
-          'div',
-          { style: { display: 'flex', flexDirection: 'column', gap: 5 } },
-          job && job.status === 'running'
-            ? h('div', { className: 'abx-progress' }, h('div', { className: 'abx-progress-fill', style: { width: `${job.progress || 0}%` } }))
-            : null,
-          jobLine,
-          job?.error ? h(JobError, { key: job.id, error: job.error, label: t('jobErrorDetails') }) : null,
-          lastVideo ? h('video', { className: 'abx-video', src: lastVideo.url, controls: true }) : null,
+        const skills = (props.skills || []).filter((skill) => skill.agentId === agent.id)
+        const skillsBlock = skills.length > 0 && h('div', { className: 'abx-create-skill-list' },
+          h('span', null, t('skillsTitle')),
+          skills.map((skill) => h(Btn, { key: skill.id, disabled: props.form.busy, onClick: () => props.onInsertSkill(skill) }, skill.at)),
         )
-
-        // ---- free mode: show the model-written component, or the fallback ----
-        const freeModeBlock =
-          project && project.freeMode && project.code && project.code.code
-            ? h(
-                'div',
-                { className: 'abx-field' },
-                h('div', { className: 'abx-field-l' }, t('freeModeApplied')),
-                h(
-                  'details',
-                  {},
-                  h('summary', { style: { cursor: 'pointer' } }, t('freeModeCode')),
-                  h(
-                    'pre',
-                    {
-                      style: {
-                        maxHeight: 260,
-                        overflow: 'auto',
-                        fontSize: 11,
-                        lineHeight: 1.4,
-                        whiteSpace: 'pre-wrap',
-                        wordBreak: 'break-word',
-                        margin: '6px 0 0',
-                      },
-                    },
-                    project.code.code,
-                  ),
-                ),
-              )
-            : result && result.director && result.director.freeMode && result.director.freeMode.requested && !result.director.freeMode.applied
-              ? h(
-                  'div',
-                  { className: 'abx-warn', title: result.director.freeMode.error || '' },
-                  t('freeModeFallback'),
-                )
-              : null
-
-        const right = h(
-          'div',
-          { className: 'abx-col abx-col-right' },
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'abx-assistant-toggle',
-              'aria-expanded': assistantOpen,
-              onClick: () => setAssistantOpen((open) => !open),
-            },
-            h('span', {}, t('assistant')),
-            h('span', { 'aria-hidden': true }, assistantOpen ? '−' : '+'),
-          ),
-          h(
-            'div',
-            { className: 'abx-assistant-content' },
-            chat,
-            skillsBlock,
-            composer,
-            freeModeBlock,
+        return h('div', { className: 'abx-page abx-workspace' },
+          h('div', { className: 'abx-work-grid' },
+            h(DirectorForm, { ...props.form, t, inStudio: true, project, skillsBlock }),
             preview,
           ),
+          details,
         )
-
-        return h('div', { className: 'abx-studio', 'data-assistant-open': assistantOpen ? 'true' : 'false' }, left, center, right)
       }
     }
 
@@ -1721,17 +1760,26 @@ window.__ModuleLoader__.load({
     // Extension point: push a section here and it shows up in the rail. A
     // section is { id, labelKey, icon?, render?(ctx) } — when `render` is
     // omitted the shell falls back to its built-in page for that id.
+    // Keep the public section IDs stable. The main navigation is independent of the tool list.
+    const PROJECTS_SECTION = { id: 'studio', labelKey: 'navProjects', icon: 'studio' }
+    const TASKS_SECTION = { id: 'tasks', labelKey: 'navTasks', icon: 'tasks' }
+    const PRIMARY_SECTIONS = [
+      { id: 'create', labelKey: 'navCreate', icon: 'create' },
+      PROJECTS_SECTION,
+      TASKS_SECTION,
+      { id: 'tools', labelKey: 'navTools', icon: 'settings' },
+    ]
     const SECTIONS = [
-      { id: 'agents', labelKey: 'navAgents', icon: 'agents' },
-      { id: 'studio', labelKey: 'navStudio', icon: 'studio' },
-      { id: 'forge', labelKey: 'navForge', icon: 'forge' },
-      { id: 'tasks', labelKey: 'navTasks', icon: 'tasks' },
-      { id: 'settings', labelKey: 'navSettings', icon: 'settings' },
+      { id: 'agents', labelKey: 'manageAgents', hintKey: 'manageAgentsHint', icon: 'agents' },
+      PROJECTS_SECTION,
+      { id: 'forge', labelKey: 'manageForge', hintKey: 'manageForgeHint', icon: 'forge' },
+      TASKS_SECTION,
+      { id: 'settings', labelKey: 'manageSettings', hintKey: 'manageSettingsHint', icon: 'settings' },
     ]
 
     function registerSection(section) {
       if (!section || typeof section.id !== 'string' || !section.id) return false
-      if (SECTIONS.some((item) => item.id === section.id)) return false
+      if (SECTIONS.some((item) => item.id === section.id) || PRIMARY_SECTIONS.some((item) => item.id === section.id)) return false
       SECTIONS.push(section)
       // SECTIONS is mutated in place, so React needs a nudge to re-read it.
       store.set({ sectionsVersion: (store.get().sectionsVersion || 0) + 1 })
@@ -1754,6 +1802,7 @@ window.__ModuleLoader__.load({
         strokeLinejoin: 'round',
         'aria-hidden': 'true',
       }
+      if (name === 'create') return h('svg', common, h('path', { d: 'M8 3v10M3 8h10' }))
       if (name === 'agents') {
         return h('svg', common, h('rect', { key: 'a', x: 2, y: 2, width: 5, height: 5, rx: 1 }), h('rect', { key: 'b', x: 9, y: 2, width: 5, height: 5, rx: 1 }), h('rect', { key: 'c', x: 2, y: 9, width: 5, height: 5, rx: 1 }), h('rect', { key: 'd', x: 9, y: 9, width: 5, height: 5, rx: 1 }))
       }
@@ -1778,12 +1827,14 @@ window.__ModuleLoader__.load({
               {
                 key: section.id,
                 className: 'abx-nav-btn',
-                'data-on': section.id === active ? 'true' : 'false',
-                title: t(section.labelKey) || section.id,
+                 'data-on': section.id === active ? 'true' : 'false',
+                 'aria-current': section.id === active ? 'page' : undefined,
+                 'aria-label': t(section.labelKey),
+                 title: t(section.labelKey) || section.id,
                 onClick: () => onSelect(section.id),
               },
               navIcon(section.icon || section.id),
-              collapsed ? null : h('span', { className: 'abx-nav-l' }, t(section.labelKey) || section.id),
+               h('span', { className: 'abx-nav-l' }, t(section.labelKey) || section.id),
             ),
           ),
           h('div', { className: 'abx-nav-sep' }),
@@ -1794,7 +1845,8 @@ window.__ModuleLoader__.load({
               'button',
               {
                 className: 'abx-nav-btn',
-                title: collapsed ? t('navExpand') : t('navCollapse'),
+                 'aria-label': collapsed ? t('navExpand') : t('navCollapse'),
+                 title: collapsed ? t('navExpand') : t('navCollapse'),
                 onClick: onToggle,
               },
               navIcon(collapsed ? 'expand' : 'collapse'),
@@ -1811,10 +1863,7 @@ window.__ModuleLoader__.load({
     function makeStudioHome(store, t, zh) {
       const statusLabel = (status) => t(`status_${status}`) || status
       return function StudioHome(props) {
-        const agents = props.agents || []
         const recent = props.projects || []
-        const exampleAgent = agents.find((agent) => agent.id === 'aibench-explainer' && agent.templates > 0)
-          || agents.find((agent) => agent.templates > 0)
         return h(
           'div',
           { className: 'abx-page' },
@@ -1824,8 +1873,7 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { style: { flex: 1, minWidth: 0 } },
-              h('h1', { className: 'abx-h1' }, t('studioTitle')),
-              h('div', { className: 'abx-hint' }, t('studioHint')),
+              h('h1', { className: 'abx-h1' }, t('navProjects')),
             ),
           ),
           h(
@@ -1835,14 +1883,14 @@ window.__ModuleLoader__.load({
             recent.length === 0
               ? h(EmptyAction, {
                   title: t('studioEmpty'),
-                  hint: t(exampleAgent ? 'studioEmptyHint' : 'studioEmptyInstallHint'),
-                  action: t(exampleAgent ? 'studioExample' : 'installAgent'),
-                  onClick: exampleAgent ? () => props.onOpen(exampleAgent) : props.onInstall,
+                   hint: t('emptyProjects'),
+                   action: t('navCreate'),
+                   onClick: props.onCreate,
                 })
               : h(
                   'div',
                   { className: 'abx-table' },
-                  recent.slice(0, 20).map((project) =>
+                  recent.map((project) =>
                     h(
                       'button',
                       {
@@ -1853,44 +1901,11 @@ window.__ModuleLoader__.load({
                         title: project.brief || project.title,
                       },
                       h('span', { className: 'abx-row-t' }, project.title || project.id),
-                      h('span', { className: 'abx-row-m' }, project.agentId || ''),
+                      h('span', { className: 'abx-row-m' }, project.params?.aspect || ''),
                       h('span', { className: 'abx-recent-s', 'data-status': project.status || 'draft' }, statusLabel(project.status || 'draft')),
                     ),
                   ),
                 ),
-          ),
-          agents.length > 0 && h(
-            'div',
-            { className: 'abx-page-section' },
-            h('div', { className: 'abx-sec-h' }, t('navAgents')),
-            h(
-              'div',
-              { className: 'abx-cards abx-studio-cards abx-wall-cards' },
-              agents.map((agent) =>
-                h(
-                  'div',
-                  { key: agent.id, className: 'abx-agentcard abx-style', 'data-look': agentStyle(agent.id).look },
-                  h(StyleSample, { text: agentStyle(agent.id).sample?.[zh ? 0 : 1] || agent.name }),
-                  h(
-                    'div',
-                    { className: 'abx-agentcard-top' },
-                    h(AgentGlyph, { agentId: agent.id }),
-                    h(
-                      'div',
-                      { style: { minWidth: 0, flex: 1 } },
-                      h('div', { className: 'abx-agentcard-t' }, agent.name),
-                      h('div', { className: 'abx-agentcard-v' }, `${t('templates')} ${agent.templates}`),
-                    ),
-                  ),
-                  h('div', { className: 'abx-agentcard-d' }, agent.description || agent.id),
-                  h(
-                    'div',
-                    { className: 'abx-agentcard-acts' },
-                    h(Btn, { onClick: () => props.onOpen(agent) }, t('openStudio')),
-                  ),
-                ),
-              ),
-            ),
           ),
         )
       }
@@ -2576,7 +2591,8 @@ window.__ModuleLoader__.load({
 
     function makeShell(store, t, zh) {
       const Wall = makeWall(store, t, zh)
-      const Studio = makeStudio(store, t)
+      const Studio = makeStudio(t)
+      const CreatePage = makeCreatePage(t)
       const Nav = makeNav(store, t, zh)
       const StudioHome = makeStudioHome(store, t, zh)
       const Tasks = makeTasks(store, t, zh)
@@ -2597,9 +2613,16 @@ window.__ModuleLoader__.load({
         // `section` is the left-rail selection; `collapsed` is its fold state.
         // Both live here rather than in the module store because they are pure
         // view concerns and reset when the panel remounts.
-        const [section, setSection] = React.useState('agents')
+        const [section, setSection] = React.useState('create')
         const [collapsed, setCollapsed] = React.useState(false)
         const pollRef = React.useRef(null)
+        const viewVersion = React.useRef(0)
+        const renderRequests = React.useRef(new Set())
+        const stillRequests = React.useRef(new Set())
+        const paramRequests = React.useRef(new Set())
+        const creatingTemplate = React.useRef(false)
+        const submittingDirector = React.useRef(false)
+        const loadingCatalog = React.useRef(false)
 
         // ---- overlays: install / uninstall / environment / one-click ----
         const [installOpen, setInstallOpen] = React.useState(false)
@@ -2611,19 +2634,10 @@ window.__ModuleLoader__.load({
         const [configDraft, setConfigDraft] = React.useState(null)
         const [configSkills, setConfigSkills] = React.useState(null)
         const [configBusy, setConfigBusy] = React.useState(false)
-        const [directorPrompt, setDirectorPrompt] = React.useState('')
-        const [directorMode, setDirectorMode] = React.useState('template')
+        const [directorDraft, setDirectorDraft] = React.useState({ kind: 'template', model: '', prompt: '', pick: 'template', pin: false })
         const [directorBusy, setDirectorBusy] = React.useState(false)
         const [directorResult, setDirectorResult] = React.useState(null)
-        const [directorNote, setDirectorNote] = React.useState('')
-        // Pinning keeps the current studio template fixed and lets the model
-        // rewrite only the words. Default off: "make me a video about X" is the
-        // common case, and pinning by default would silently ignore a request
-        // that clearly wants a different shape.
-        const [directorPin, setDirectorPin] = React.useState(false)
-        // 自由模式: the model writes the render component instead of filling
-        // a template. Default off; phase 1 supports Explainer only.
-        const [directorFreeMode, setDirectorFreeMode] = React.useState(false)
+        const [catalog, setCatalog] = React.useState({ routes: [], status: 'loading' })
 
         // ---- forge ----
         const [blueprint, setBlueprint] = React.useState(null)
@@ -2647,6 +2661,8 @@ window.__ModuleLoader__.load({
             clearTimeout(pollRef.current)
             pollRef.current = null
           }
+          viewVersion.current += 1
+          return viewVersion.current
         }, [])
 
         // ---- data loads ----
@@ -2676,116 +2692,187 @@ window.__ModuleLoader__.load({
           })
         }, [])
 
-        const openAgent = React.useCallback(
-          async (agent) => {
-            stopPoll()
-            // A skill handle from the previous agent would resolve to nothing here.
-            setDirectorPrompt('')
-            setDirectorResult(null)
-            setDirectorNote('')
-            setViewState({ mode: 'studio', agent, templates: [], project: null, storyboard: null, still: null, stillLoading: false, job: null })
-            const tpl = await getJson(`/templates?agentId=${encodeURIComponent(agent.id)}`)
-            const templates = tpl.ok ? tpl.payload.items || [] : []
-            setViewState((prev) => (prev.mode === 'studio' && prev.agent.id === agent.id ? { ...prev, templates } : prev))
-            if (templates.length > 0) await createProject(agent, templates[0])
-          },
-          [stopPoll],
-        )
-
-        // Resume a project listed on the wall: same studio, but skip creating a
-        // new project and reuse the stored params so the picture matches the disk.
-        const openProject = React.useCallback(
-          async (project) => {
-            stopPoll()
-            // A skill handle from the previous agent would resolve to nothing here.
-            setDirectorPrompt('')
-            setDirectorResult(null)
-            setDirectorNote('')
-            const agent = (store.get().agents || []).find((item) => item.id === project.agentId) || { id: project.agentId, name: project.agentId }
-            setViewState({ mode: 'studio', agent, templates: [], project, storyboard: null, still: null, stillLoading: false, job: null })
-            const [tpl, sb] = await Promise.all([
-              getJson(`/templates?agentId=${encodeURIComponent(project.agentId)}`),
-              getJson(`/projects/${project.id}/storyboard`),
-            ])
-            const templates = tpl.ok ? tpl.payload.items || [] : []
-            setViewState((prev) => (prev.project && prev.project.id === project.id ? { ...prev, templates } : prev))
-            if (sb.ok) {
-              setViewState((prev) => (prev.project && prev.project.id === project.id ? { ...prev, storyboard: sb.payload.storyboard } : prev))
-              const hook = (sb.payload.storyboard.shots || []).find((shot) => shot.kind === 'hook') || sb.payload.storyboard.shots[0]
-              if (hook) await renderStill(project.id, hook.from + Math.floor(hook.durationFrames / 2))
-            }
-          },
-          [stopPoll],
-        )
-
-        const createProject = React.useCallback(
-          async (agent, template) => {
-            const created = await postJson('/projects', {
-              templateId: template.id,
-              title: template.title,
-              brief: template.brief,
-            })
-            if (!created.ok) {
-              store.set({ notice: created.error })
-              return
-            }
-            const project = created.payload.project
-            setViewState((prev) => ({
-              ...prev,
-              project,
-              storyboard: null,
-              still: null,
-              job: null,
-            }))
-            const sb = await getJson(`/projects/${project.id}/storyboard`)
-            if (sb.ok) {
-              setViewState((prev) => (prev.project && prev.project.id === project.id ? { ...prev, storyboard: sb.payload.storyboard } : prev))
-              // Auto-render the hook midpoint so the stage is never blank.
-              const hook = (sb.payload.storyboard.shots || []).find((shot) => shot.kind === 'hook') || sb.payload.storyboard.shots[0]
-              if (hook) {
-                const frame = hook.from + Math.floor(hook.durationFrames / 2)
-                renderStill(project.id, frame)
-              }
-            }
-          },
-          [],
-        )
-
-        const renderStill = React.useCallback(async (projectId, frame) => {
-          setViewState((prev) => ({ ...prev, stillLoading: true }))
-          const res = await postJson('/still', { projectId, frame })
-          if (!res.ok) {
-            setViewState((prev) => ({ ...prev, stillLoading: false }))
-            store.set({ notice: res.error })
-            return
-          }
-          setViewState((prev) => ({
-            ...prev,
-            stillLoading: false,
-            still: { url: res.payload.image, frame: res.payload.frame, width: res.payload.width, height: res.payload.height },
-            storyboard: res.payload.storyboard || prev.storyboard,
-            project: prev.project ? { ...prev.project, params: { ...prev.project.params } } : prev.project,
+        const rememberProject = React.useCallback((project) => {
+          if (!project?.id) return
+          store.set((previous) => ({
+            projects: [project, ...previous.projects.filter((item) => item.id !== project.id)],
           }))
         }, [])
 
-        const onParams = React.useCallback(
-          async (patch) => {
-            const prev = viewState
-            if (prev.mode !== 'studio' || !prev.project) return
-            const nextProject = { ...prev.project, params: { ...prev.project.params, ...patch } }
-            setViewState({ ...prev, project: nextProject })
-            const saved = await patchJson(`/projects/${prev.project.id}`, { params: nextProject.params })
-            if (!saved.ok) {
-              store.set({ notice: saved.error })
-              setViewState((current) => current.project === nextProject ? { ...current, project: prev.project } : current)
+        const loadModels = React.useCallback(async () => {
+          if (loadingCatalog.current) return
+          loadingCatalog.current = true
+          setCatalog((previous) => ({ ...previous, status: 'loading' }))
+          const res = await getJson('/director/models')
+          loadingCatalog.current = false
+          const routes = (res.ok && Array.isArray(res.payload?.available) ? res.payload.available : [])
+            .filter((item) => item && typeof item.provider === 'string' && typeof item.model === 'string')
+          setCatalog({ routes, status: res.ok && !res.payload?.error ? 'ready' : 'error' })
+        }, [])
+
+        const onDirectorDraft = React.useCallback((patch) => {
+          setDirectorDraft((previous) => ({ ...previous, ...patch }))
+          setDirectorResult(null)
+        }, [])
+
+        const clearProjectForm = () => {
+          setDirectorDraft((previous) => ({ ...previous, prompt: '', pin: false }))
+          setDirectorResult(null)
+        }
+
+        const pollJob = React.useCallback(async function poll(jobId, projectId, version, reconnecting = false) {
+          if (version !== viewVersion.current) return
+          const res = await getJson(`/jobs/${encodeURIComponent(jobId)}`)
+          if (version !== viewVersion.current) return
+          if (!res.ok) {
+            setViewState((view) => view.project?.id === projectId ? {
+              ...view, job: null, renderPending: false,
+              renderError: reconnecting ? t('previewInterrupted') : res.error,
+            } : view)
+            return
+          }
+          const job = res.payload.job
+          if (job.status === 'running') {
+            setViewState((view) => view.project?.id === projectId ? { ...view, job, renderPending: false } : view)
+            pollRef.current = setTimeout(() => poll(jobId, projectId, version), 1500)
+            return
+          }
+          const fresh = await getJson(`/projects/${encodeURIComponent(projectId)}`)
+          if (version !== viewVersion.current) return
+          if (fresh.ok) rememberProject(fresh.payload.project)
+          setViewState((view) => {
+            if (view.project?.id !== projectId) return view
+            if (!fresh.ok) return { ...view, job, renderPending: false, renderError: fresh.error }
+            const project = fresh.payload.project
+            return { ...view, job, renderPending: false, project, previewDirty: !!project.outputs?.video?.stale }
+          })
+        }, [rememberProject])
+
+        const onRender = React.useCallback(async (project, quality, version = viewVersion.current) => {
+          if (!project || renderRequests.current.has(project.id) || paramRequests.current.has(project.id) || stillRequests.current.has(project.id)) return
+          const update = (patch) => {
+            if (version === viewVersion.current) setViewState((view) => view.project?.id === project.id ? { ...view, ...patch } : view)
+          }
+          renderRequests.current.add(project.id)
+          update({ renderPending: true, renderError: null, job: null })
+          try {
+            const res = await postJson(`/projects/${encodeURIComponent(project.id)}/render`, { quality })
+            if (!res.ok) {
+              update({ renderPending: false, renderError: res.error })
               return
             }
-            if (Object.keys(patch).length === 1 && 'voice' in patch) return
-            const frame = prev.still && Number.isFinite(prev.still.frame) ? prev.still.frame : 0
-            await renderStill(prev.project.id, frame)
-          },
-          [viewState, renderStill],
-        )
+            const { job, jobId, storyboard } = res.payload
+            rememberProject({ ...project, status: 'rendering', jobId, storyboard })
+            update({ job, storyboard, renderPending: false })
+            await pollJob(jobId, project.id, version)
+          } finally {
+            renderRequests.current.delete(project.id)
+          }
+        }, [pollJob, rememberProject])
+
+        const openAgent = React.useCallback(async (agent) => {
+          const version = stopPoll()
+          clearProjectForm()
+          setViewState({ mode: 'studio', agent, templates: [], project: null, storyboard: null })
+          const templates = await getJson(`/templates?agentId=${encodeURIComponent(agent.id)}`)
+          if (version === viewVersion.current && templates.ok) {
+            setViewState((view) => ({ ...view, templates: templates.payload.items || [] }))
+          }
+        }, [stopPoll])
+
+        const openProject = React.useCallback(async (summary) => {
+          const version = stopPoll()
+          clearProjectForm()
+          const agent = store.get().agents.find((item) => item.id === summary.agentId) || { id: summary.agentId, name: summary.agentId }
+          setViewState({ mode: 'studio', agent, templates: [], project: summary, storyboard: summary.storyboard || null,
+            loadingProject: true, focusPreview: true, renderPending: summary.status === 'rendering' && !!summary.jobId,
+            previewDirty: !!summary.outputs?.video?.stale })
+          const [templates, planned, fresh] = await Promise.all([
+            getJson(`/templates?agentId=${encodeURIComponent(agent.id)}`),
+            getJson(`/projects/${encodeURIComponent(summary.id)}/storyboard`),
+            getJson(`/projects/${encodeURIComponent(summary.id)}`),
+          ])
+          if (version !== viewVersion.current) return
+          const project = fresh.ok ? fresh.payload.project : summary
+          if (fresh.ok) rememberProject(project)
+          const rendering = project.status === 'rendering' && !!project.jobId
+          setViewState((view) => ({ ...view, project, templates: templates.ok ? templates.payload.items || [] : [],
+            storyboard: planned.ok ? planned.payload.storyboard : project.storyboard || null,
+            loadingProject: false, renderPending: rendering, previewDirty: !!project.outputs?.video?.stale }))
+          if (rendering) void pollJob(project.jobId, project.id, version, true)
+        }, [pollJob, stopPoll])
+
+        const createProject = React.useCallback(async (agent, template) => {
+          if (creatingTemplate.current) return
+          creatingTemplate.current = true
+          let version = viewVersion.current
+          setViewState((view) => ({ ...view, templatePending: true }))
+          try {
+            const created = await postJson('/projects', { templateId: template.id, title: template.title, brief: template.brief })
+            if (!created.ok) {
+              if (version === viewVersion.current) store.set({ notice: created.error })
+              return
+            }
+            const project = created.payload.project
+            rememberProject(project)
+            if (version !== viewVersion.current) return
+            version = stopPoll()
+            setDirectorDraft((previous) => ({ ...previous, pin: false }))
+            setViewState((view) => ({ ...view, agent, project, storyboard: null, still: null, stillError: null,
+              job: null, stillLoading: false, paramsSaving: false, loadingProject: false,
+              renderPending: false, renderError: null, previewDirty: false, focusPreview: true }))
+            const planned = await getJson(`/projects/${encodeURIComponent(project.id)}/storyboard`)
+            if (version === viewVersion.current && planned.ok) setViewState((view) => ({ ...view, storyboard: planned.payload.storyboard }))
+          } finally {
+            creatingTemplate.current = false
+            if (version === viewVersion.current) setViewState((view) => ({ ...view, templatePending: false }))
+          }
+        }, [rememberProject, stopPoll])
+
+        const renderStill = React.useCallback(async (projectId, frame) => {
+          const requests = stillRequests.current
+          if (!projectId || requests.has(projectId) || paramRequests.current.has(projectId) || renderRequests.current.has(projectId)) return
+          const version = viewVersion.current
+          requests.add(projectId)
+          setViewState((view) => ({ ...view, stillLoading: true, stillError: null }))
+          const res = await postJson('/still', { projectId, frame })
+          requests.delete(projectId)
+          if (version !== viewVersion.current) return
+          setViewState((view) => view.project?.id === projectId ? {
+            ...view, stillLoading: false, stillError: res.ok ? null : res.error,
+            ...(res.ok ? {
+              still: { url: res.payload.image, frame: res.payload.frame },
+              storyboard: res.payload.storyboard || view.storyboard,
+            } : {}),
+          } : view)
+        }, [])
+
+        const onParams = React.useCallback(async (patch) => {
+          const project = viewState.project
+          if (!project || viewState.job?.status === 'running' || viewState.renderPending || viewState.loadingProject ||
+              renderRequests.current.has(project.id) || paramRequests.current.has(project.id) || stillRequests.current.has(project.id)) return
+          const version = viewVersion.current
+          paramRequests.current.add(project.id)
+          setViewState((view) => ({ ...view, paramsSaving: true }))
+          try {
+            const saved = await patchJson(`/projects/${encodeURIComponent(project.id)}`, { params: patch })
+            if (!saved.ok) {
+              if (version === viewVersion.current) store.set({ notice: saved.error })
+              return
+            }
+            const next = saved.payload.project
+            rememberProject(next)
+            if (version !== viewVersion.current) return
+            setViewState((view) => view.project?.id === project.id ? { ...view, project: next, still: null, stillError: null,
+              previewDirty: !!next.outputs?.video?.stale } : view)
+            const planned = await getJson(`/projects/${encodeURIComponent(project.id)}/storyboard`)
+            if (version === viewVersion.current && planned.ok) setViewState((view) => view.project?.id === project.id
+              ? { ...view, storyboard: planned.payload.storyboard } : view)
+          } finally {
+            paramRequests.current.delete(project.id)
+            if (version === viewVersion.current) setViewState((view) => view.project?.id === project.id ? { ...view, paramsSaving: false } : view)
+          }
+        }, [viewState, rememberProject])
 
         const onDesignTemplate = React.useCallback(async (agentId, prompt) => {
           const result = await postJson('/templates/design', { agentId, prompt })
@@ -2797,52 +2884,21 @@ window.__ModuleLoader__.load({
           return { ok: true, title: template.title }
         }, [])
 
-        const onPickTemplate = React.useCallback(
-          async (template) => {
-            if (viewState.mode !== 'studio') return
-            await createProject(viewState.agent, template)
-          },
-          [viewState, createProject],
-        )
+        const onPickTemplate = (template) => {
+          if (viewState.mode === 'studio') void createProject(viewState.agent, template)
+        }
 
-        const onPreview = React.useCallback(
-          async (frame, replan) => {
-            if (viewState.mode !== 'studio' || !viewState.project) return
-            if (replan) {
-              const sb = await getJson(`/projects/${viewState.project.id}/storyboard`)
-              if (sb.ok) setViewState((prev) => ({ ...prev, storyboard: sb.payload.storyboard }))
-            }
-            await renderStill(viewState.project.id, frame)
-          },
-          [viewState, renderStill],
-        )
+        const onPreview = (frame) => {
+          if (viewState.project && !viewState.renderPending && viewState.job?.status !== 'running') {
+            void renderStill(viewState.project.id, frame)
+          }
+        }
 
-        const pollJob = React.useCallback(
-          async (jobId, projectId) => {
-            const res = await getJson(`/jobs/${jobId}`)
-            if (!res.ok) {
-              store.set({ notice: res.error })
-              return
-            }
-            const job = res.payload.job
-            setViewState((prev) => (prev.mode === 'studio' ? { ...prev, job } : prev))
-            if (job.status === 'running') {
-              pollRef.current = setTimeout(() => pollJob(jobId, projectId), 1500)
-              return
-            }
-            const fresh = await getJson(`/projects/${projectId}`)
-            if (fresh.ok) {
-              setViewState((prev) => (prev.mode === 'studio' ? { ...prev, project: fresh.payload.project } : prev))
-            }
-          },
-          [],
-        )
-
-        const backToWall = React.useCallback(() => {
+        const backToWall = () => {
           stopPoll()
           setViewState({ mode: 'wall' })
-          setSection('agents')
-        }, [stopPoll])
+          setDirectorResult(null)
+        }
 
         const onLocale = React.useCallback(
           async (locale) => {
@@ -2961,68 +3017,56 @@ window.__ModuleLoader__.load({
         }, [configTarget, configDraft])
 
         // ---- one-click director ----
-        // Inserting a skill is a composer convenience: the model still decides
-        // whether to load it, but `@name` in the sentence is what makes it findable.
-        const onInsertSkill = React.useCallback((skill) => {
-          const token = skill && skill.at ? skill.at : ''
-          if (!token) return
-          setDirectorPrompt((prev) => {
-            const text = String(prev || '')
-            if (text.indexOf(token) >= 0) return text
-            return text ? `${text} ${token}` : token
-          })
-          setDirectorNote('')
-          store.set({ notice: t('skillsInserted') })
-        }, [])
+        const onInsertSkill = (skill) => {
+          const token = skill?.at
+          if (!token || directorDraft.prompt.split(/\s+/).includes(token)) return
+          onDirectorDraft({ prompt: directorDraft.prompt.trim() ? `${directorDraft.prompt} ${token}` : token })
+        }
 
-        const onDirector = React.useCallback(async (prompt, mode, templateId, freeMode) => {
-          if (!prompt) {
-            setDirectorNote(t('directorNeedPrompt'))
-            return
-          }
+        const onDirector = async (draft, currentProject) => {
+          if (submittingDirector.current) return
+          submittingDirector.current = true
+          const version = viewVersion.current
           setDirectorBusy(true)
           setDirectorResult(null)
-          setDirectorNote('')
-          const body = { prompt, mode }
-          if (freeMode) body.freeMode = true
-          // An empty pin is omitted rather than sent as "": the Host treats a
-          // blank string as "no pin" too, but sending nothing keeps the request
-          // shape identical to the pre-pin API for everything that does not ask.
-          if (templateId) body.templateId = templateId
-          const res = await postJson('/director', body)
-          setDirectorBusy(false)
-          if (!res.ok) {
-            setDirectorResult({ error: `${t('directorFailed')} — ${res.error}` })
-            return
+          try {
+            const freeMode = draft.kind === 'free'
+            const body = { prompt: draft.prompt, mode: freeMode ? 'template' : draft.pick }
+            if (draft.model) body.model = draft.model
+            if (freeMode) body.freeMode = true
+            else if (draft.pin && currentProject?.templateId) {
+              body.mode = 'template'
+              body.templateId = currentProject.templateId
+            }
+            const res = await postJson('/director', body)
+            if (!res.ok) {
+              if (version === viewVersion.current) setDirectorResult({ error: `${t('directorFailed')} — ${res.error}` })
+              return
+            }
+            const { project, storyboard } = res.payload
+            rememberProject(project)
+            const shouldRender = store.get().panel?.render?.available === true
+            if (version !== viewVersion.current) {
+              if (shouldRender) void onRender(project, 'preview', version)
+              return
+            }
+            const nextVersion = stopPoll()
+            const agent = store.get().agents.find((item) => item.id === project.agentId) || { id: project.agentId, name: project.agentId }
+            setDirectorDraft((previous) => ({ ...previous, pin: false }))
+            setViewState({ mode: 'studio', agent, templates: [], project, storyboard,
+              focusPreview: true, renderPending: shouldRender, previewDirty: false })
+            void getJson(`/templates?agentId=${encodeURIComponent(project.agentId)}`).then((templates) => {
+              if (nextVersion === viewVersion.current && templates.ok) {
+                setViewState((view) => ({ ...view, templates: templates.payload.items || [] }))
+              }
+            })
+            if (shouldRender) void onRender(project, 'preview', nextVersion)
+          } finally {
+            submittingDirector.current = false
+            setDirectorBusy(false)
           }
-          setDirectorResult(res.payload)
-          setDirectorNote(prompt)
-          // Land the user in the studio on the freshly directed project, with
-          // the storyboard already planned by the Host.
-          const project = res.payload.project
-          const agent = (store.get().agents || []).find((item) => item.id === project.agentId) || { id: project.agentId, name: project.agentId }
-          stopPoll()
-          setViewState({ mode: 'studio', agent, templates: [], project, storyboard: res.payload.storyboard || null, still: null, stillLoading: false, job: null })
-          setSection('agents')
-          const tpl = await getJson(`/templates?agentId=${encodeURIComponent(project.agentId)}`)
-          const templates = tpl.ok ? tpl.payload.items || [] : []
-          setViewState((prev) => (prev.project && prev.project.id === project.id ? { ...prev, templates } : prev))
-          const hook = ((res.payload.storyboard && res.payload.storyboard.shots) || []).find((shot) => shot.kind === 'hook')
-          if (hook) renderStill(project.id, hook.from + Math.floor(hook.durationFrames / 2))
-          // "One-click video" has to hand back a video, not a still: queue the
-          // render right away and let the queue view track it.
-          const queued = await postJson(`/projects/${project.id}/render`, { quality: 'preview' })
-          if (queued.ok) {
-            setViewState((prev) => (prev.project && prev.project.id === project.id ? { ...prev, job: queued.payload.job } : prev))
-            pollJob(queued.payload.jobId, project.id)
-          } else {
-            store.set({ notice: `${t('directorFailed')} — ${queued.error}` })
-          }
-        }, [stopPoll, renderStill, pollJob])
+        }
 
-        // ---- forge ----
-        // The scaffold runs Host-side with no model, so "create" cannot fail for
-        // lack of quota; only the optional `refine` step talks to a model.
         const loadForge = React.useCallback(async () => {
           setForgeBusy('load')
           const [bp, list] = await Promise.all([getJson('/forge/blueprint'), getJson('/forge/drafts')])
@@ -3160,34 +3204,34 @@ window.__ModuleLoader__.load({
           return undefined
         }, [section, blueprint, loadForge])
 
-        React.useEffect(() => stopPoll, [stopPoll])
+        React.useEffect(() => { void loadModels() }, [loadModels])
+        React.useEffect(() => () => { stopPoll() }, [stopPoll])
 
         const panel = state.panel
-        const renderOk = panel && panel.render && panel.render.available === true
+        const renderOk = panel ? panel.render?.available === true : undefined
         const mode = viewState.mode
         const refreshingForge = mode !== 'studio' && section === 'forge'
         const refreshing = refreshingForge ? forgeBusy === 'load' : state.loading
+        const inTools = !PRIMARY_SECTIONS.some((item) => item.id === section)
+        const hasTemplates = state.agents.some((agent) => agent.templates > 0)
+        const form = {
+          draft: directorDraft,
+          onDraft: onDirectorDraft,
+          ready: Boolean(panel && hasTemplates && !viewState.templatePending && !viewState.loadingProject),
+          loading: state.loading || !panel,
+          catalog,
+          busy: directorBusy,
+          freeAvailable: state.agents.some((agent) => agent.id === EXPLAINER && agent.templates > 0),
+          result: directorResult,
+          onReloadModels: loadModels,
+          onSubmit: (draft) => onDirector(draft, viewState.project),
+        }
 
-        const crumb =
-          mode === 'studio'
-            ? h(
-                'div',
-                { className: 'abx-crumb' },
-                h('button', { className: 'abx-crumb-btn', onClick: backToWall }, `← ${t('back')}`),
-                h('span', { className: 'abx-crumb-sep' }, '/'),
-                h('span', {}, viewState.agent.name),
-                viewState.project ? h('span', { className: 'abx-crumb-sep' }, '/') : null,
-                viewState.project ? h('span', { className: 'abx-crumb-cur' }, viewState.project.title) : null,
-                h('span', { style: { flex: 1 } }),
-                viewState.storyboard
-                  ? h(
-                      'span',
-                      {},
-                      `${t('draft')} · ${viewState.storyboard.totalFrames} ${t('shotTotal')} · ${viewState.storyboard.durationSec}${t('seconds')}`,
-                    )
-                  : null,
-              )
-            : null
+        const backLabel = SECTIONS.find((item) => item.id === section)?.labelKey || 'navCreate'
+        const crumb = mode === 'studio' && h('div', { className: 'abx-crumb' },
+          h('button', { type: 'button', className: 'abx-crumb-btn', onClick: backToWall }, `← ${t(backLabel)}`),
+          viewState.project && h('span', { className: 'abx-crumb-cur' }, viewState.project.title),
+        )
 
         // Whatever the rail selects ends up here. A section may carry its own
         // `render` (see SECTIONS) — that is the extension point for new pages.
@@ -3206,34 +3250,29 @@ window.__ModuleLoader__.load({
             openProject,
             refresh,
           })
+        } else if (section === 'create') {
+          page = h(CreatePage, {
+            projects: state.projects || [], form,
+            unavailable: state.loading ? t('loading') : !panel ? t('offline') : !hasTemplates ? t('createNoTemplates') : null,
+            onOpenProject: openProject,
+            onAllProjects: () => setSection('studio'),
+          })
+        } else if (section === 'tools') {
+          page = h(ToolsPage, { t, sections: SECTIONS.filter((item) => !PRIMARY_SECTIONS.includes(item)), onSelect: setSection })
         } else if (section === 'agents') {
-          page = h(
-            'div',
-            { className: 'abx-body' },
-            h(Wall, {
-              agents: state.agents,
-              projects: state.projects || [],
-              panel,
-              onOpen: openAgent,
-              onOpenProject: openProject,
-              onInstall: openInstall,
-              onConfigure: onConfigure,
-              onUninstall: onUninstall,
-              directorBusy,
-              directorError: directorResult && directorResult.error,
-              onQuickStart: (prompt) => {
-                setDirectorPrompt(prompt)
-                onDirector(prompt, 'template', '')
-              },
-            }),
-          )
+          page = h('div', { className: 'abx-page' }, h(Wall, {
+            agents: state.agents,
+            onOpen: openAgent,
+            onInstall: openInstall,
+            onConfigure,
+            onUninstall,
+          }))
         } else if (section === 'studio') {
           page = h(StudioHome, {
             agents: state.agents,
             projects: state.projects || [],
-            onOpen: openAgent,
+            onCreate: () => setSection('create'),
             onOpenProject: openProject,
-            onInstall: openInstall,
           })
         } else if (section === 'tasks') {
           page = h(Tasks, {
@@ -3283,13 +3322,16 @@ window.__ModuleLoader__.load({
                   )
                 : null,
               state.notice ? h('span', { className: 'abx-notice', title: state.notice }, state.notice) : null,
-              h(Btn, { onClick: refreshingForge ? loadForge : refresh, disabled: refreshing }, refreshing ? t('loading') : t('refresh')),
+              h(Btn, { onClick: refreshingForge ? loadForge : () => { void refresh(); void loadModels() }, disabled: refreshing }, refreshing ? t('loading') : t('refresh')),
               props.onClose
                 ? h('button', { className: 'abx-x', onClick: props.onClose, 'aria-label': t('close') }, '×')
                 : null,
             ),
-            crumb,
-            mode === 'studio'
+             crumb,
+             mode !== 'studio' && inTools && h('div', { className: 'abx-tools-return' },
+               h('button', { type: 'button', className: 'abx-crumb-btn abx-tools-back', onClick: () => setSection('tools') }, `← ${t('navTools')}`),
+             ),
+             mode === 'studio'
               ? h(Studio, {
                     key: `studio-${viewState.agent.id}`,
                     onDesignTemplate,
@@ -3298,18 +3340,9 @@ window.__ModuleLoader__.load({
                     onParams,
                     onPickTemplate,
                     onPreview,
-                    directorPrompt,
-                    directorMode,
-                    directorBusy,
-                    directorResult,
-                    directorNote,
-                    directorPin,
-                    directorFreeMode,
-                    onDirectorPrompt: setDirectorPrompt,
-                    onDirectorMode: setDirectorMode,
-                    onDirectorPin: setDirectorPin,
-                    onDirectorFreeMode: setDirectorFreeMode,
-                    onDirector,
+                     form,
+                     renderOk,
+                     onRender: (quality) => onRender(viewState.project, quality),
                     skills: state.skills || [],
                     onInsertSkill,
                   })
@@ -3317,12 +3350,13 @@ window.__ModuleLoader__.load({
                   'div',
                   { className: 'abx-main' },
                   h(Nav, {
-                    sections: SECTIONS,
-                    active: section,
+                     sections: PRIMARY_SECTIONS,
+                     active: inTools ? 'tools' : section,
                     collapsed,
                     onSelect: (id) => {
-                      setSection(id)
-                      if (id !== 'studio') setViewState({ mode: 'wall' })
+                      stopPoll()
+                       setSection(id)
+                       setDirectorResult(null)
                     },
                     onToggle: () => setCollapsed((value) => !value),
                   }),

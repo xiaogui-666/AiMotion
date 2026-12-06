@@ -2,48 +2,34 @@
 
 AiMotion 创作台 — 一个 DeepSeek Harness 面板插件。不生图、不生视频，画面全部由 Remotion 用代码逐帧绘制。
 
-**本地渲染 · 参数化 · 可复现 · 0 渲染成本**
+**本地渲染 · 参数化**。文本模型和可选 Edge TTS 可能联网，模型服务可能收费。
 
 ## 装什么
 
-装上之后 DSH 侧栏出现 **AiMotion 创作台** 图标，点开是主控面板。面板内左侧是可收起的导航栏，四栏：
+装上后从 DSH 侧栏打开 **AiMotion**：
 
 | 导航 | 内容 |
 |---|---|
-| Agent 智能体 | Agent 卡片墙：三张内置卡（Explainer / Reel / Data），每卡显示版本、赛道、模板数、技能数，动作：配置环境 / ▶ 打开创作台 / 卸载；头部可「＋ 安装智能体」与「✨ 一键成片」；下方是最近项目 |
-| Studio 工作室 | 按 Agent 挑模板开工，或点最近项目继续 |
-| Forge 造 Agent | 一句话造一个自己的智能体：选赛道 → 填目标 → 预览三个包文件 → 校验 → 安装（见下） |
-| Task 任务 | 渲染任务队列（单帧与成片），运行中显示进度条，2 秒自动刷新 |
-| Setting 设置 | 数据/智能体/项目目录、渲染引擎与 CLI 路径、版本与平台；界面语言切换（中文 / English，立即生效并写入 settings.json） |
+| 新建视频 | 选模板或自由模式、选择本次文本模型、输入需求；下方显示最近项目 |
+| 我的项目 | 继续已有项目 |
+| 出片任务 | 查看渲染任务和状态 |
+| 工具 | 管理或自制创作助手、配置设置及扩展页面 |
 
-底栏常驻：智能体数、模板数、项目数、渲染引擎状态、数据目录。
+工作室把创作表单与「预览与导出」放在前面，宽屏并排、窄屏依次排列。模板、风格、字幕、旁白及分镜单帧集中在「精细调整」；修改参数后需重新生成预览或导出。
 
-点「打开创作台」进入某个 Agent 的 **Studio** 三栏工作台（此时左侧导航栏让位给三栏布局，面包屑「← 创作台」可退回）：
+## 开始出片
 
-| 栏 | 内容 |
-|---|---|
-| 左 | 模板列表 + 七槽位参数（look / 配色 / 时长画幅 / BPM / 字幕 / 分镜顺序） |
-| 中 | 真实 Remotion 帧预览 + 播放头 + 分镜表（每镜起点卡在拍上） |
-| 右 | AI 助手：说一句话，助手挑模板、定风格，直接排队出片（`POST /director`）。渲染进度与成片预览就在输入框下方 |
+首页和工作室都能选择模式、模型并输入需求。点击「开始出片」后，渲染引擎可用时会自动排队生成预览；可在工作室导出高清 MP4。模板模式的「更多出片选项」包含随机选模板与保留当前模板。
 
-调整画面参数会重新渲染当前帧。
+`GET /director/models` 提供可选文本模型；`POST /director` 的可选 `model` 为 `provider/model`。手选模型用于本次选模板、写脚本和自由模式写代码，不会在失败时自动换用其他模型。选择「自动」时按 Agent 设置及默认路由工作；不同环境的模型列表和顺序可能不同。
 
-## 一键成片
-
-在 Agent 首页用「开始出片」，或在 Studio 右栏用「一键成片」。Studio 支持两种选片方式。
-
-- **参考模板** — 助手读你的字面要求（时长、画幅、节奏、风格、字幕）后挑最贴近的模板
-- **随机** — 同一句话每次给你不同的模板（按 prompt 哈希取，可复现）
-
-`POST /director` 默认按 `GET /director/models` 的面板顺序尝试 Host 提供的文本模型。当前环境的首选是 Terra。选择 Agent 或模板后，优先使用该 Agent 的模型配置。请求中的可选 `model` 可单独指定本次选片模型。写脚本优先使用选中 Agent 的配置。
+自由模式目前仅支持 Explainer。模型最多写码三次，每次限时 60 秒，代码须通过大小、导入白名单和 TSX 校验；未通过或自由渲染失败时会尝试模板，模板渲染也可能失败。
 
 Studio 模板栏的「AI 设计模板」会用面板首选模型生成模板。通过字段、风格、尺寸及 ID 校验后，模板写入该 Agent 的模板目录并出现在列表中。
 
 在 Studio 的「旁白配音」里可为当前项目启用中文旁白。出片时会把分镜文案发送到 Edge TTS，并使用 FFmpeg 将旁白混入预览或正式成片。运行环境需有 `edge-tts`、`ffmpeg` 和 `ffprobe`。可通过 `AIBENCH_EDGE_TTS`、`AIBENCH_FFMPEG` 和 `AIBENCH_FFPROBE` 指定程序路径。
 
-**模型通道不可用时不会失败**：`localDirectorPlan` + `promptHints` 用正则从你的句子里直接抠出时长/画幅/BPM/风格/字幕，本地挑片。返回里的 `director.source` 告诉你这次是 `llm` 还是 `local`，UI 上显示「AI 选片」或「本地兜底」。
-
-生成后立刻自动排队渲染 preview MP4，出片后右栏出现 `<video>`。
+**本地回退不等于出片必定成功**：模型不可用时，本地规则可挑片并生成兜底脚本；预览和导出仍依赖浏览器、编码器及系统库。返回中的 `director.source` 和项目 `origin` 记录相应来源与尝试。
 
 ### 脚本层：词由模型写，版式由代码定
 
@@ -110,7 +96,7 @@ description: 数据故事的流水线：抛数 → 拆结构 → 找异常 → �
 - 解析顺序：`config.skill`（显式选择）→ 该 Agent 只带一个技能时自动绑定它 → 都没有则不绑定。
 - **多技能且未显式选择时不猜** —— 静默跑错流水线比问一句更糟。
 - `config.skill` 指向的技能被更新改名/删掉时，**不返回 null**，而是回落到单技能规则，避免一次包升级把 Agent 弄哑。
-- Studio 右栏顶部把绑定的技能标成「默认技能 · @name」并打「自动」标签；其余技能仍可点，是"这句话确实想换条流水线"时的逃生口。
+- 工作室模板模式的「更多出片选项」可将技能句柄插入需求；默认绑定仍由 Host 处理。
 - `POST /director` 会把这个技能写进项目的 `origin.skill`，并在响应里返回 `director.skill`，所以事后能回答"这次为什么走了这条流水线"。
 - 导演 prompt 里会注入**每个 Agent 的绑定流水线正文**（每个上限 1800 字符）——模型在自己那一轮才选 Agent，提前把配方给它，才能做到"说一句话就按该 Agent 的流水线出片"而不需要第二次往返。
 
@@ -178,7 +164,7 @@ description: 数据故事的流水线：抛数 → 拆结构 → 找异常 → �
 
 ## 扩展新的子栏目
 
-左侧导航栏是数据驱动的，`SECTIONS` 是唯一的真源。client 模块对外导出两个函数：
+Client 模块对外提供栏目注册函数；注册的扩展栏目会出现在「工具」页：
 
 ```js
 const aibench = require('dsh-aibench')
@@ -197,7 +183,7 @@ aibench.registerSection({
 aibench.listSections()      // 返回副本，改它不会影响导航栏
 ```
 
-新栏目立刻出现在导航栏，收起态自动只显示图标。自建页面复用 `.abx-page` / `.abx-table` / `.abx-row` / `.abx-kv` 这些类即可与内置页视觉一致。
+新栏目会出现在「工具」页。自建页面可复用 `.abx-page` / `.abx-table` / `.abx-row` / `.abx-kv` 样式。
 
 `scripts/check-sections.mjs` 是这个 API 的回归测试（假 module loader 加载 client.js 后断言行为）。
 
@@ -213,7 +199,7 @@ POST /agents/install                    → {id} 或 {path}
 POST /agents/:id/uninstall
 GET|PUT /agents/:id/config              → {provider, model, skill, env, defaults} + skills[]
 GET  /director/models                   → 可用模型通道
-POST /director                          → {prompt, mode:'template'|'random'} → project + storyboard
+POST /director                          → {prompt, mode?, model?, freeMode?, templateId?, agentId?} → project + storyboard
 GET|POST /projects     GET|PATCH|DELETE /projects/:id
 GET  /projects/:id/storyboard
 POST /still              → 单帧 PNG（3–6 秒）
@@ -270,7 +256,9 @@ settings.json    面板设置
 
 ## 渲染引擎
 
-`/panel/info` 会报告 `render.available`。渲染工程（`render/src`、`render/dist`、`render/public`）随插件一起发布，但 **Remotion 本身是普通 npm 依赖**，由包管理器装在你的 `node_modules` 里。
+`/panel/info` 的 `render.available` 目前只检查 Remotion CLI 文件是否存在，**不代表 Chromium、系统动态库或编码器已可用**。渲染工程随插件发布，Remotion 是由包管理器安装的依赖。
+
+Linux 渲染时报 `libnspr4.so`、`libnss3.so` 或 `libnssutil3.so` 找不到时，需检查运行 DSH 的环境是否安装 `libnspr4`、`libnss3` 等浏览器依赖。Ubuntu 上可由管理员按系统包管理流程安装；修复后仍需再次检查是否有其他缺失项。Windows 和 macOS 使用各自平台的浏览器，不适用上述 Ubuntu 包名。
 
 `resolveRenderCli()` 会按四种布局依次找 CLI：
 
@@ -314,7 +302,7 @@ AiMotion 的处理方式是**不改你的系统权限**：渲染前把 composito
 ## 边界
 
 - 不做 AI 生图 / 生视频，不调用任何图像或视频生成 API
-- 不依赖 GPU，不依赖云服务
+- 画面在运行 DSH 的主机上渲染；文本模型或 Edge TTS 可使用联网服务
 - 只接受本机同源请求（`isTrustedRequest` 校验 `sec-fetch-site`、`host`、`origin`）
 - 没有付费闸门、没有账号体系、没有遥测
 
