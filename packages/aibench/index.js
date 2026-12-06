@@ -39,7 +39,7 @@ import { prepareNarration, muxNarration } from './narration.js'
 // ---------------------------------------------------------------------------
 
 export const BRAND = 'AiMotion'
-export const VERSION = '0.1.0'
+export const VERSION = '0.1.1-local.1'
 export const BASE_PATH = '/aibench-api'
 
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url))
@@ -1673,7 +1673,7 @@ async function renderProjectClip(record, job, outFile, args, timeoutMs) {
         ].join('\n'), 'utf8')
         const aspect = normalizeParams(record.params, record.aspect).aspect
         const result = await run(FREE_COMPOSITIONS[aspect].id, entry)
-        if (result.ok && existsSync(outFile)) return result
+        if (result.ok && existsSync(outFile)) return { ...result, renderMode: 'free' }
         throw new Error(result.err || result.out || 'FreeClip produced no output')
       } catch (error) {
         const message = `[AiMotion] FreeClip failed; rendering the template: ${errorMessage(error).trim().slice(-500)}`
@@ -1684,7 +1684,8 @@ async function renderProjectClip(record, job, outFile, args, timeoutMs) {
         if (workDir) cleanRenderInput(workDir, true)
       }
     }
-    return await run(comp.id, join(RENDER_DIR, 'src', 'index.ts'))
+    const result = await run(comp.id, join(RENDER_DIR, 'src', 'index.ts'))
+    return { ...result, renderMode: 'template' }
   } finally {
     cleanRenderInput(propsFile)
   }
@@ -2204,14 +2205,14 @@ export function localScript(userPrompt, brief) {
  * only when the reply survived validation; anything else falls back to the
  * user's sentence so the caller never has to handle "no script".
  */
-async function authorScript(llm, userPrompt, brief, template, agent, voiceEnabled) {
+async function authorScript(llm, userPrompt, brief, template, agent, voiceEnabled, requestedRoute) {
   if (!llm) {
     return { script: localScript(userPrompt, brief), source: 'local', rejected: [], attempts: [], error: 'the llm service is unavailable in this Host runtime' }
   }
   const system = 'You are a scriptwriter for code-rendered typographic video. You answer with JSON only.'
   const userText = scriptPrompt(userPrompt, template, agent, voiceEnabled)
   // A six-shot script with captions runs past the director's 900-token budget.
-  const routes = routesForAgent(agent, await defaultLlmRoutes(llm))
+  const routes = requestedRoute ? [requestedRoute] : routesForAgent(agent, await defaultLlmRoutes(llm))
   const result = await callLlmWithFallback(llm, system, userText, 1800, routes)
   if (!result.ok) {
     return { script: localScript(userPrompt, brief), source: 'local', rejected: [], attempts: result.attempts, error: result.error ?? 'the script call failed' }
@@ -2480,12 +2481,11 @@ function freeCodePrompt(userPrompt, brief, template, agent, script) {
  * `{ code, source, attempts, error }`; `source` is `'llm'` only when the code
  * passed static validation.
  */
-async function authorFreeCode(llm, userPrompt, brief, template, agent, script) {
+async function authorFreeCode(llm, userPrompt, brief, template, agent, script, requestedRoute) {
   if (!llm) {
     return { code: null, source: 'local', attempts: [], error: 'the llm service is unavailable in this Host runtime' }
   }
-  const routes = routesForAgent(agent, await defaultLlmRoutes(llm))
-  const route = routes[0]
+  const route = requestedRoute ?? routesForAgent(agent, await defaultLlmRoutes(llm))[0]
   if (!route) {
     return { code: null, source: 'local', attempts: [], error: 'no configured provider serves a director model' }
   }
@@ -3348,7 +3348,7 @@ async function handle(req, res) {
       // A template supplies timing and look; the script supplies the words.
       // Authoring is a second model call because asking one call to pick a
       // template *and* write a six-shot script reliably truncates the script.
-      const authored = await authorScript(llm, prompt, plan.brief, template, agent, plan.params.voice === 1)
+      const authored = await authorScript(llm, prompt, plan.brief, template, agent, plan.params.voice === 1, requestedRoute)
 
       // 自由模式: the model writes the render component. A failed code write
       // falls back to template mode — the project is still created, just
@@ -3356,7 +3356,7 @@ async function handle(req, res) {
       let free = null
       let freeModeApplied = false
       if (wantFreeMode) {
-        free = await authorFreeCode(llm, prompt, plan.brief, template, agent, authored.script)
+        free = await authorFreeCode(llm, prompt, plan.brief, template, agent, authored.script, requestedRoute)
         freeModeApplied = free.source === 'llm' && typeof free.code === 'string' && free.code.trim().length > 0
       }
 
@@ -3377,6 +3377,7 @@ async function handle(req, res) {
         jobId: null,
         origin: {
           kind: 'director',
+          model: requestedRoute ? `${requestedRoute.provider}/${requestedRoute.model}` : null,
           prompt,
           mode,
           source,
@@ -3398,6 +3399,7 @@ async function handle(req, res) {
         project: record,
         storyboard,
         director: {
+          model: record.origin.model,
           source,
           error: directorError,
           attempts,
@@ -3567,6 +3569,9 @@ async function handle(req, res) {
           ...body,
           id: record.id,
           params: { ...record.params, ...(body.params ?? {}) },
+        }
+        if (next.outputs?.video && !sameClipInput(record, next)) {
+          next.outputs = { ...next.outputs, video: { ...next.outputs.video, stale: true } }
         }
         writeProject(next)
         sendJson(res, 200, { ok: true, project: next })
@@ -3813,7 +3818,7 @@ async function handle(req, res) {
               storyboard,
               outputs: {
                 ...(latest.outputs ?? { stills: [], video: null, audio: null }),
-                video: { url, quality, at: job.finishedAt },
+                video: { url, quality, at: job.finishedAt, renderMode: result.renderMode, stale: !sameClipInput(record, latest) },
               },
             })
           }
