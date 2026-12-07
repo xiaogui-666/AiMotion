@@ -6,7 +6,9 @@
 // models" rule is asserted on the actual calls, not on the code's intent.
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
+import { EventEmitter, once } from 'node:events'
 import { Readable } from 'node:stream'
+import { setTimeout as delay } from 'node:timers/promises'
 // Must precede the Host import: it redirects DATA_DIR to a throwaway sandbox.
 import './sandbox-data.mjs'
 
@@ -49,7 +51,8 @@ export { FreeClip as default };`).ok)
 check('memo-wrapped local component passes', mod.validateFreeCode(`import React from 'react';
 const FreeClip = () => <div />;
 export default React.memo(FreeClip);`).ok)
-check('oversize code is rejected', !mod.validateFreeCode(`${good}\n// ${'x'.repeat(16 * 1024)}`).ok)
+check('complete components over the old 15 KiB limit pass', mod.validateFreeCode(`${good}\n// ${'x'.repeat(16 * 1024)}`).ok)
+check('oversize code is rejected', !mod.validateFreeCode(`${good}\n// ${'x'.repeat(32 * 1024)}`).ok)
 check('allowed ./theme import passes', mod.validateFreeCode(good.replace("from 'remotion'", "from 'remotion'\nimport { makeTheme } from './theme'")).ok)
 check('invented getShotTiming import is rejected', !mod.validateFreeCode(`import { getShotTiming } from './storyboard';\n${good}`).ok)
 check('invented getTheme import is rejected', !mod.validateFreeCode(`import { getTheme } from './theme';\n${good}`).ok)
@@ -150,14 +153,18 @@ llm = {
   listModels: async (provider) => catalog
     .filter((route) => route.startsWith(provider + '/'))
     .map((route) => ({ id: route.slice(provider.length + 1) })),
-  async *stream({ provider, model, system, messages }) {
+  async *stream({ provider, model, system, messages, maxTokens, signal }) {
     const route = `${provider}/${model}`
     const step = system.includes('code writer') ? 'code' : system.includes('scriptwriter') ? 'script' : 'director'
-    calls.push({ route, step, prompt: messages?.[0]?.content?.[0]?.text ?? '' })
+    calls.push({ route, step, maxTokens, prompt: messages?.[0]?.content?.[0]?.text ?? '' })
     if (step === 'code') {
       codeCallCount += 1
       const reply = codeReplies[Math.min(codeCallCount - 1, codeReplies.length - 1)]
-      yield { type: 'text-delta', text: reply }
+      if (typeof reply === 'function') {
+        yield* reply({ maxTokens, signal })
+      } else {
+        yield { type: 'text-delta', text: reply }
+      }
       return
     }
     const reply = step === 'script' ? scriptReply : directorReply
@@ -206,6 +213,93 @@ codeReplies = [`这是你要的代码：\n\`\`\`tsx\n${good}\n\`\`\``]
 const fenced = await direct({ freeMode: true })
 check('fenced code director is 200', fenced.status === 200, `got ${fenced.status}`)
 check('fenced code is extracted and applied', fenced.json?.project?.freeMode === true && fenced.json?.project?.code?.code === good, fenced.json?.project?.code?.code?.slice(0, 80))
+
+// A virtual clock drives the real AbortSignal passed to the model.
+const clock = {
+  time: 0,
+  timers: [],
+  tick(ms) {
+    this.time += ms
+    for (const timer of this.timers) {
+      if (timer.end <= this.time && !timer.controller.signal.aborted) {
+        timer.controller.abort(new DOMException('Test deadline exceeded', 'TimeoutError'))
+      }
+    }
+  },
+}
+const originalTimeout = AbortSignal.timeout
+AbortSignal.timeout = (ms) => {
+  const controller = new AbortController()
+  clock.timers.push({ end: clock.time + ms, controller })
+  return controller.signal
+}
+
+// Simulate a provider that spends its initial output budget entirely on reasoning.
+calls.length = 0
+codeCallCount = 0
+codeReplies = [async function* () {
+  yield { type: 'reasoning-delta', text: 'simulated reasoning, never persisted' }
+  yield { type: 'finish', reason: { kind: 'max-tokens' } }
+}, async function* ({ signal }) {
+  yield { type: 'reasoning-delta', text: 'long reasoning' }
+  // Advance the same timers used by the production deadlines, without waiting minutes.
+  clock.tick(83_600)
+  signal.throwIfAborted()
+  yield { type: 'text-delta', text: good }
+  clock.tick(18_300)
+  signal.throwIfAborted()
+  yield { type: 'finish', reason: { kind: 'stop' } }
+}]
+const reasoning = await direct({ freeMode: true, model: deepseek })
+const thinkingAttempts = reasoning.json?.director?.freeMode?.attempts ?? []
+check('reasoning-only exhaustion recovers on the same model', reasoning.json?.project?.freeMode === true && codeCalls().join() === [deepseek, deepseek].join())
+check('free code starts at 16000 tokens and increases the exhausted budget', thinkingAttempts[0]?.maxTokens === 16000 && thinkingAttempts[1]?.maxTokens > thinkingAttempts[0].maxTokens)
+check('deadline covers the reported 102-second response', thinkingAttempts[0]?.timeoutMs === 240_000)
+check('reasoning-only finish is distinguished from validation failure', thinkingAttempts[0]?.sawReasoning === true && thinkingAttempts[0]?.firstTextMs === null && thinkingAttempts[0]?.outcome === 'output_limit')
+check('reasoning content is never stored', !reasoning.raw.includes('simulated reasoning, never persisted'))
+
+calls.length = 0
+codeCallCount = 0
+codeReplies = [async function* () {
+  yield { type: 'finish', reason: { kind: 'error', failure: { code: 'INVALID_REQUEST', message: 'max_tokens exceeds the maximum allowed' } } }
+}, good]
+const smallerBudget = await direct({ freeMode: true })
+check('provider token ceiling is handled on the same model', smallerBudget.json?.project?.freeMode === true && codeCalls().join() === [terra, terra].join() && calls.filter((c) => c.step === 'code')[1]?.maxTokens === 8000)
+
+calls.length = 0
+codeCallCount = 0
+codeReplies = [async function* () {
+  yield { type: 'finish', reason: { kind: 'aborted', failure: { code: 'ABORTED', message: 'Request was aborted' } } }
+}]
+const aborted = await direct({ freeMode: true })
+check('provider abort reports its own cause and avoids duplicate calls', aborted.json?.director?.freeMode?.reason === 'aborted' && codeCallCount === 1)
+
+calls.length = 0
+codeCallCount = 0
+codeReplies = [async function* ({ signal }) {
+  yield { type: 'reasoning-delta', text: 'still thinking' }
+  clock.tick(240_000)
+  signal.throwIfAborted()
+}]
+const timedOut = await direct({ freeMode: true })
+check('elapsed deadline is reported as timeout without retry', timedOut.json?.director?.freeMode?.reason === 'timeout' && codeCallCount === 1)
+AbortSignal.timeout = originalTimeout
+
+const response = Object.assign(new EventEmitter(), makeRes())
+const codeStarted = once(response, 'code-started')
+let cancelledSignal
+codeReplies = [async function* ({ signal }) {
+  cancelledSignal = signal
+  response.emit('code-started')
+  await delay(1000, undefined, { signal })
+}]
+codeCallCount = 0
+const beforeCancel = (await call('GET', '/aibench-api/projects')).json.items.length
+const pending = handler(makeReq('POST', '/aibench-api/director', { prompt: 'Explain Bayes', freeMode: true }), response)
+await codeStarted
+response.emit('close')
+await pending
+check('disconnect aborts writing without saving a project', cancelledSignal?.aborted && response.out.status === 0 && (await call('GET', '/aibench-api/projects')).json.items.length === beforeCancel)
 
 // 3. Free mode on a non-Explainer template is a 400, not a silent downgrade.
 calls.length = 0

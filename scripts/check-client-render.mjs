@@ -6,9 +6,7 @@
 // a function) shows up here as an exception instead of a blank panel in the
 // browser — which is how the dead-code bug in `makeWall` reached the user once.
 //
-// The default section is 'agents'; to reach the other pages this overrides
-// `useState` so a request for the initial 'agents' yields the page under test.
-// It is a test seam, not production behaviour.
+// Override the shell's initial 'create' section to exercise each view.
 //
 // Run: node scripts/check-client-render.mjs
 import { readFile } from 'node:fs/promises'
@@ -50,23 +48,33 @@ function loadClient(sectionOverride) {
   Object.defineProperty(globalThis, 'navigator', { value: { clipboard: undefined }, configurable: true })
   globalThis.fetch = async () => ({ ok: false, status: 503, text: async () => '' })
 
-  // A React stand-in that delegates to the real thing, except for the one seam:
-  // the initial section state.
+  // Real React with initial state supplied for each fixture view.
   const patched = {
     ...React,
     useState: (initial) => {
       const value = typeof initial === 'function' ? initial() : initial
       if (sectionOverride === 'studio-editor' && value?.mode === 'wall') {
-        return React.useState({ mode: 'studio', agent: { id: 'test-agent', name: 'Test Agent' }, templates: [], project: null })
+        const project = {
+          id: 'demo', title: '示例视频', params: { aspect: '9:16' },
+          origin: { freeMode: true }, code: { reason: 'output_limit' },
+        }
+        return React.useState({ mode: 'studio', agent: { id: 'test-agent', name: 'Test Agent' }, templates: [], project })
       }
-      return React.useState(sectionOverride && value === 'agents' ? sectionOverride : initial)
+      if (sectionOverride === 'waiting' && value?.kind === 'template' && Object.hasOwn(value, 'prompt')) {
+        return React.useState({ ...value, kind: 'free' })
+      }
+      return React.useState(sectionOverride && value === 'create' && !['studio-editor', 'waiting'].includes(sectionOverride) ? sectionOverride : initial)
     },
   }
 
   // Each load must be a distinct module URL: the same data: URL resolves to the
   // cached instance and the loader would never run a second time. A trailing
   // comment changes the bytes without changing the code.
-  const tagged = `${source}\n// variant: ${String(sectionOverride)}\n`
+  const fixture = sectionOverride === 'waiting'
+    ? source.replace('const [directorStartedAt, setDirectorStartedAt] = React.useState(null)',
+      'const [directorStartedAt, setDirectorStartedAt] = React.useState(Date.now())')
+    : source
+  const tagged = `${fixture}\n// variant: ${String(sectionOverride)}\n`
   return import(`data:text/javascript;base64,${Buffer.from(tagged).toString('base64')}`).then(() => {
     const mod = captured.factory((name) => {
       if (name === 'react') return patched
@@ -103,25 +111,25 @@ function renderPanel(mod) {
   return renderToStaticMarkup(React.createElement(panel))
 }
 
-// ---- agents (the default page) ----
-const agentsHtml = renderPanel(await loadClient(null))
-check('agents page renders', agentsHtml.length > 500, `${agentsHtml.length} chars`)
-// The class name appears once per button plus once per its `data-on` style rule,
-// so count the rendered buttons by their label instead.
-const NAV_LABELS = ['Agent', 'Studio 工作室', '造 Agent', 'Task 任务', 'Setting 设置']
-check(
-  'the navigation rail renders all five labels',
-  NAV_LABELS.every((label) => agentsHtml.includes(label)),
-  NAV_LABELS.filter((label) => !agentsHtml.includes(label)).join(',') || 'ok',
-)
-check('the forge entry is in the rail', agentsHtml.includes('造 Agent'), 'missing 造 Agent')
-check('the agent wall renders cards', agentsHtml.includes('abx-agentcard'), 'missing abx-agentcard')
-check('the install action is present', agentsHtml.includes('安装 Agent'), 'missing 安装 Agent')
-check('Agent home has only the composer video action', (agentsHtml.match(/>开始出片<\//g) || []).length === 1 && !agentsHtml.includes('一键成片'))
+// ---- home, tools, and studio ----
+const homeHtml = renderPanel(await loadClient(null))
+const navLabels = ['新建视频', '我的项目', '出片任务', '工具']
+check('main navigation shows the four destinations', navLabels.every((label) => homeHtml.includes(`>${label}<`)))
+check('home shows one creation action and a model selector', (homeHtml.match(/>开始出片<\//g) || []).length === 1 && homeHtml.includes('本次使用的模型'))
+
+const toolsHtml = renderPanel(await loadClient('tools'))
+check('tools exposes creator and forge pages', toolsHtml.includes('管理创作助手') && toolsHtml.includes('自制创作助手'))
+const agentsHtml = renderPanel(await loadClient('agents'))
+check('agent tools have an install action', agentsHtml.includes('安装 Agent'))
 
 const studioHtml = renderPanel(await loadClient('studio-editor'))
+check('Studio shows the project title and preview before the composer', studioHtml.indexOf('>示例视频</h2>') > 0 && studioHtml.indexOf('>示例视频</h2>') < studioHtml.indexOf('>再做一版</h2>'))
+check('Studio shows why free mode fell back', studioHtml.includes('模型用完输出预算，未返回完整代码。'))
 check('Studio offers template design in the template area', studioHtml.includes('AI 设计模板') && studioHtml.includes('生成并保存模板'))
 check('Studio offers project narration', studioHtml.includes('启用中文旁白') && studioHtml.includes('Edge TTS'))
+
+const waitingHtml = renderPanel(await loadClient('waiting'))
+check('free-mode wait explains the delay and offers cancellation', waitingHtml.includes('正在准备自由模式代码') && waitingHtml.includes('已等待') && waitingHtml.includes('取消生成'))
 
 // ---- forge ----
 const forgeHtml = renderPanel(await loadClient('forge'))
@@ -152,4 +160,4 @@ if (failed > 0) {
   console.log(`\n${failed} client render check(s) failed`)
   process.exit(1)
 }
-console.log('\nclient render checks ok (agents, forge, tasks, settings)')
+console.log('\nclient render checks ok (home, tools, studio, waiting, forge, tasks, settings)')

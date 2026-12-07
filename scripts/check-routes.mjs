@@ -220,7 +220,7 @@ async function checkSelection(label, options, expected) {
 }
 [terra, sol].forEach((route) => failOnce.add(route))
 await checkSelection('video uses Terra first, falls back to Sol at most, never auto-tries Astra', {}, [terra, sol, deepseek, terra])
-await checkSelection('explicit director model applies only to selection', { model: sol }, [sol, terra])
+await checkSelection('explicit director model is used for selection and script', { model: sol }, [sol, sol])
 
 providers = ['acme']
 catalog = [acme]
