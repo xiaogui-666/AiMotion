@@ -67,7 +67,23 @@ window.__ModuleLoader__.load({
         createAllProjects: "查看全部",
         createNoTemplates: "当前没有可用模板。在「工具」里安装一个创作助手即可开始。",
         createRenderMissing: "本机渲染工具未就绪。可以先写分镜，工具就绪后再导出。",
-        createFallback: "自由模式未能出片，本次已切换到模板。",
+        createFallback: "自由模式未生成可用代码，已改用模板。",
+        createRenderFallback: "自由模式渲染失败，已改用模板画面。",
+        createFreeWorking: "正在准备自由模式代码…",
+        createFreeWaiting: "模型可能先思考一段时间，几分钟后才返回代码。",
+        createCancel: "取消生成",
+        createCancelled: "已取消生成。",
+        createElapsed: "已等待",
+        freeFailure_output_limit: "模型用完输出预算，未返回完整代码。",
+        freeFailure_empty_output: "模型未返回可见代码。",
+        freeFailure_timeout: "写代码请求超时。",
+        freeFailure_aborted: "模型服务中止了请求。",
+        freeFailure_invalid_code: "模型返回的代码未通过校验。",
+        freeFailure_budget_rejected: "模型服务拒绝了输出预算。",
+        freeFailure_provider_error: "模型服务返回错误。",
+        freeFailure_model_unavailable: "没有可用的文本模型。",
+        previewTemplate: "模板模式",
+        previewFree: "自由模式",
         createLocalResult: "有步骤改用本地分镜，仍可预览和导出。",
         previewTitle: "预览与导出",
         previewModel: "指定模型",
@@ -337,7 +353,23 @@ window.__ModuleLoader__.load({
         createAllProjects: "See all",
         createNoTemplates: "No templates are available. Install a creator in Tools to get started.",
         createRenderMissing: "The renderer is unavailable. You can draft a storyboard and export when it’s ready.",
-        createFallback: "Free mode could not finish. This video uses a template.",
+        createFallback: "Free mode could not produce usable code. The project uses a template.",
+        createRenderFallback: "Free-mode rendering failed. The preview uses a template.",
+        createFreeWorking: "Preparing free-mode code…",
+        createFreeWaiting: "The model may take a few minutes to return code.",
+        createCancel: "Cancel generation",
+        createCancelled: "Generation cancelled.",
+        createElapsed: "Elapsed",
+        freeFailure_output_limit: "The model ran out of output tokens before it returned complete code.",
+        freeFailure_empty_output: "The model returned no visible code.",
+        freeFailure_timeout: "The code-writing request timed out.",
+        freeFailure_aborted: "The model provider stopped the request.",
+        freeFailure_invalid_code: "The model's code failed validation.",
+        freeFailure_budget_rejected: "The model provider rejected the output budget.",
+        freeFailure_provider_error: "The model provider returned an error.",
+        freeFailure_model_unavailable: "No text model was available.",
+        previewTemplate: "Template mode",
+        previewFree: "Free mode",
         createLocalResult: "Some steps used a local storyboard. You can still preview and export.",
         previewTitle: "Preview and export",
         previewModel: "Selected model:",
@@ -656,7 +688,7 @@ window.__ModuleLoader__.load({
     }
 
     const getJson = (path) => api(path)
-    const postJson = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body || {}) })
+    const postJson = (path, body, signal) => api(path, { method: 'POST', body: JSON.stringify(body || {}), signal })
     const patchJson = (path, body) => api(path, { method: 'PATCH', body: JSON.stringify(body || {}) })
 
     // ---- styles: theme tokens only, so light/dark both work ----
@@ -1033,6 +1065,16 @@ window.__ModuleLoader__.load({
 .abx-create-note.abx-warn { color: var(--abx-danger); }
 .abx-create-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .abx-create-actions [data-primary='true'] { min-inline-size: 8em; }
+.abx-create-wait {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-inline-start: 2px solid var(--abx-signal);
+  background: var(--abx-well);
+}
+.abx-result-note { display: grid; gap: 4px; padding: 12px; background: var(--abx-sheet); border-radius: var(--abx-control); }
 .abx-create-options { border-top: 1px solid var(--abx-rule); }
 .abx-create-options > summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--abx-muted); }
 .abx-create-option-body, .abx-create-skill-list { display: grid; gap: 8px; }
@@ -1065,10 +1107,12 @@ window.__ModuleLoader__.load({
 .abx-work-grid {
   display: grid;
   flex: none;
-  grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: 20px;
   align-items: start;
 }
+.abx-preview-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.abx-video-actions .abx-btn[data-primary='true'] { margin-inline-start: auto; }
 .abx-work-preview {
   display: grid;
   gap: 10px;
@@ -1078,10 +1122,10 @@ window.__ModuleLoader__.load({
   border-radius: var(--abx-card);
   background: var(--abx-well);
 }
-.abx-work-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.abx-work-title { margin: 0; font-size: clamp(18px, 2.3cqi, 24px); font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
 .abx-work-metadata { font-family: var(--abx-mono); font-size: 13px; color: var(--abx-muted); }
 .abx-work-preview .abx-stage { width: 100%; border-radius: var(--abx-control); }
-.abx-work-preview .abx-stage[data-aspect='9:16'] { width: min(100%, 245px); }
+.abx-work-preview .abx-stage[data-aspect='9:16'] { width: min(100%, 245px, calc(55svh * 9 / 16)); }
 .abx-work-preview .abx-stage[data-aspect='1:1'] { width: min(100%, 350px); }
 .abx-work-preview .abx-stage video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .abx-work-preview .abx-stage-empty { align-items: center; text-align: center; padding: 10px; }
@@ -1246,6 +1290,24 @@ window.__ModuleLoader__.load({
     // Card wall — the control panel
     // ---------------------------------------------------------------
     // The same creation form is used on the home page and in the studio.
+    function DirectorWait({ startedAt, free, t, onCancel }) {
+      const [elapsed, setElapsed] = React.useState(0)
+      React.useEffect(() => {
+        const tick = () => setElapsed((Date.now() - startedAt) / 1000)
+        tick()
+        const timer = setInterval(tick, 1000)
+        return () => clearInterval(timer)
+      }, [startedAt])
+      return h('div', { className: 'abx-create-wait' },
+        h('div', { className: 'abx-create-field' },
+          h('strong', { role: 'status' }, t(free ? 'createFreeWorking' : 'createWorking')),
+          h('p', { className: 'abx-create-note' }, t(free ? 'createFreeWaiting' : 'createPlanning')),
+          h('span', { className: 'abx-work-metadata' }, `${t('createElapsed')} ${formatDuration(elapsed)}`),
+        ),
+        h(Btn, { onClick: onCancel }, t('createCancel')),
+      )
+    }
+
     function DirectorForm(props) {
       const { t, draft, onDraft, catalog, ready, busy, freeAvailable, loading, project, result } = props
       const formId = React.useId()
@@ -1317,12 +1379,12 @@ window.__ModuleLoader__.load({
             onChange: (event) => onDraft({ prompt: event.target.value }),
           }),
         ),
-        h('div', { className: 'abx-create-actions' },
+        busy ? h(DirectorWait, { startedAt: props.startedAt, free, t, onCancel: props.onCancel }) : h('div', { className: 'abx-create-actions' },
           !props.inStudio && h(Btn, {
-            type: 'button', disabled: busy || !!draft.prompt.trim(),
+            type: 'button', disabled: !!draft.prompt.trim(),
             onClick: () => onDraft({ prompt: t('createPromptExample') }),
           }, t('createTryExample')),
-          h(Btn, { primary: true, type: 'submit', disabled: !canSubmit }, busy ? t('createWorking') : t('startMaking')),
+          h(Btn, { primary: true, type: 'submit', disabled: !canSubmit }, t('startMaking')),
         ),
         !free && h('details', { className: 'abx-create-options' },
           h('summary', null, t('createOptions')),
@@ -1340,7 +1402,7 @@ window.__ModuleLoader__.load({
             props.skillsBlock,
           ),
         ),
-        busy && h('p', { className: 'abx-create-note', role: 'status' }, t('createPlanning')),
+        result?.cancelled && h('p', { className: 'abx-create-note', role: 'status' }, t('createCancelled')),
         result?.error && h('p', { className: 'abx-warn abx-create-note', role: 'alert' }, result.error),
       )
     }
@@ -1650,15 +1712,21 @@ window.__ModuleLoader__.load({
           : ''
         const video = !view.previewDirty && /^[\w.-]+\.mp4$/.test(mediaFile) && !mediaFile.includes('..') ? savedVideo : null
         const finalVideo = video?.quality === 'final'
-        const fallback = project && (
-          (project.origin?.freeMode && !project.freeMode) ||
-          (project.freeMode && video?.renderMode === 'template')
-        )
+        const codeFallback = project?.origin?.freeMode && !project.freeMode
+        const renderFallback = project?.freeMode && video?.renderMode === 'template'
+        const fallbackReason = project?.code?.reason ?? project?.origin?.code?.reason
+        const freeFailureLabels = {
+          output_limit: 'freeFailure_output_limit', empty_output: 'freeFailure_empty_output',
+          timeout: 'freeFailure_timeout', aborted: 'freeFailure_aborted', invalid_code: 'freeFailure_invalid_code',
+          budget_rejected: 'freeFailure_budget_rejected', provider_error: 'freeFailure_provider_error',
+          model_unavailable: 'freeFailure_model_unavailable',
+        }
         const localPlan = project?.origin?.source === 'local' || project?.origin?.script?.source === 'local'
         const canRender = !!project && props.renderOk && !previewBusy && !view.loadingProject && !view.paramsSaving && !view.stillLoading
         const previewFrame = (frame) => props.onPreview(frame)
-        const title = project?.title || t('studioTitle')
-        const info = storyboard ? `${formatDuration(storyboard.durationSec)}  ·  ${aspect}` : (project ? aspect : '')
+        const title = project?.title || t('previewTitle')
+        const duration = storyboard ? formatDuration(storyboard.durationSec) : null
+        const renderModeLabel = project ? t(project.freeMode && !renderFallback ? 'previewFree' : 'previewTemplate') : null
         const previewRef = React.useRef(null)
         React.useEffect(() => {
           if (view.focusPreview) previewRef.current?.focus()
@@ -1680,19 +1748,20 @@ window.__ModuleLoader__.load({
               ),
         )
         const preview = h('section', { ref: previewRef, tabIndex: -1, className: 'abx-work-preview', 'aria-label': t('previewTitle') },
-          h('div', { className: 'abx-create-section-heading' },
-            h('h2', { className: 'abx-work-heading' }, t('previewTitle')),
-            info && h('span', { className: 'abx-work-metadata' }, info),
+          h('h2', { className: 'abx-work-title' }, title),
+          project && h('div', { className: 'abx-preview-meta' },
+            h('span', { className: 'abx-create-note' }, renderModeLabel),
+            h('span', { className: 'abx-work-metadata' }, aspect),
+            duration && h('span', { className: 'abx-work-metadata' }, duration),
+            modelLabel && h('span', { className: 'abx-create-note' }, `${t('previewModel')} ${modelLabel}`),
           ),
-          project && h('p', { className: 'abx-work-title' }, title),
-          modelLabel && h('p', { className: 'abx-create-note' }, `${t('previewModel')} ${modelLabel}`),
+          stage,
           h('div', { className: 'abx-actrow abx-video-actions' },
             !finalVideo && h(Btn, { disabled: !canRender, onClick: () => props.onRender('preview') }, t('previewGenerate')),
             finalVideo
               ? h('a', { className: 'abx-btn', 'data-primary': 'true', href: video.url, download: '' }, t('previewDownload'))
               : h(Btn, { primary: true, disabled: !canRender, onClick: () => props.onRender('final') }, t('previewExport')),
           ),
-          stage,
           previewBusy && h('div', { className: 'abx-field' },
             h('progress', { className: 'abx-work-progress', max: 100, value: progress || undefined, 'aria-label': t('previewInProgress') }),
             h('span', { className: 'abx-job', role: 'status' }, progress ? `${t('jobRunning')} ${progress}%` : t('jobRunning')),
@@ -1701,7 +1770,11 @@ window.__ModuleLoader__.load({
             t('previewFailed'),
             renderError && h(JobError, { key: job?.id || 'render', error: renderError, label: t('jobErrorDetails') }),
           ),
-          fallback && h('p', { className: 'abx-create-note', role: 'status' }, t('createFallback')),
+          codeFallback && h('div', { className: 'abx-result-note', role: 'status' },
+            h('strong', null, t('createFallback')),
+            Object.hasOwn(freeFailureLabels, fallbackReason) && h('p', { className: 'abx-create-note' }, t(freeFailureLabels[fallbackReason])),
+          ),
+          renderFallback && h('p', { className: 'abx-create-note', role: 'status' }, t('createRenderFallback')),
           localPlan && h('p', { className: 'abx-create-note' }, t('createLocalResult')),
           view.previewDirty && h('p', { className: 'abx-create-note' }, t('previewDirty')),
           props.renderOk === false && h('p', { className: 'abx-create-note' }, t('createRenderMissing')),
@@ -1746,8 +1819,8 @@ window.__ModuleLoader__.load({
         )
         return h('div', { className: 'abx-page abx-workspace' },
           h('div', { className: 'abx-work-grid' },
-            h(DirectorForm, { ...props.form, t, inStudio: true, project, skillsBlock }),
             preview,
+            h(DirectorForm, { ...props.form, t, inStudio: true, project, skillsBlock }),
           ),
           details,
         )
@@ -2621,7 +2694,7 @@ window.__ModuleLoader__.load({
         const stillRequests = React.useRef(new Set())
         const paramRequests = React.useRef(new Set())
         const creatingTemplate = React.useRef(false)
-        const submittingDirector = React.useRef(false)
+        const directorRequest = React.useRef(null)
         const loadingCatalog = React.useRef(false)
 
         // ---- overlays: install / uninstall / environment / one-click ----
@@ -2635,7 +2708,8 @@ window.__ModuleLoader__.load({
         const [configSkills, setConfigSkills] = React.useState(null)
         const [configBusy, setConfigBusy] = React.useState(false)
         const [directorDraft, setDirectorDraft] = React.useState({ kind: 'template', model: '', prompt: '', pick: 'template', pin: false })
-        const [directorBusy, setDirectorBusy] = React.useState(false)
+        const [directorStartedAt, setDirectorStartedAt] = React.useState(null)
+        const directorBusy = directorStartedAt !== null
         const [directorResult, setDirectorResult] = React.useState(null)
         const [catalog, setCatalog] = React.useState({ routes: [], status: 'loading' })
 
@@ -3024,10 +3098,11 @@ window.__ModuleLoader__.load({
         }
 
         const onDirector = async (draft, currentProject) => {
-          if (submittingDirector.current) return
-          submittingDirector.current = true
+          if (directorRequest.current) return
+          const controller = new AbortController()
+          directorRequest.current = controller
           const version = viewVersion.current
-          setDirectorBusy(true)
+          setDirectorStartedAt(Date.now())
           setDirectorResult(null)
           try {
             const freeMode = draft.kind === 'free'
@@ -3038,7 +3113,8 @@ window.__ModuleLoader__.load({
               body.mode = 'template'
               body.templateId = currentProject.templateId
             }
-            const res = await postJson('/director', body)
+            const res = await postJson('/director', body, controller.signal)
+            if (controller.signal.aborted) return
             if (!res.ok) {
               if (version === viewVersion.current) setDirectorResult({ error: `${t('directorFailed')} — ${res.error}` })
               return
@@ -3062,8 +3138,10 @@ window.__ModuleLoader__.load({
             })
             if (shouldRender) void onRender(project, 'preview', nextVersion)
           } finally {
-            submittingDirector.current = false
-            setDirectorBusy(false)
+            if (directorRequest.current === controller) {
+              directorRequest.current = null
+              setDirectorStartedAt(null)
+            }
           }
         }
 
@@ -3205,7 +3283,11 @@ window.__ModuleLoader__.load({
         }, [section, blueprint, loadForge])
 
         React.useEffect(() => { void loadModels() }, [loadModels])
-        React.useEffect(() => () => { stopPoll() }, [stopPoll])
+        React.useEffect(() => () => {
+          directorRequest.current?.abort()
+          directorRequest.current = null
+          stopPoll()
+        }, [stopPoll])
 
         const panel = state.panel
         const renderOk = panel ? panel.render?.available === true : undefined
@@ -3221,6 +3303,12 @@ window.__ModuleLoader__.load({
           loading: state.loading || !panel,
           catalog,
           busy: directorBusy,
+          startedAt: directorStartedAt,
+          onCancel: () => {
+            if (!directorRequest.current) return
+            directorRequest.current.abort()
+            setDirectorResult({ cancelled: true })
+          },
           freeAvailable: state.agents.some((agent) => agent.id === EXPLAINER && agent.templates > 0),
           result: directorResult,
           onReloadModels: loadModels,

@@ -39,7 +39,7 @@ import { prepareNarration, muxNarration } from './narration.js'
 // ---------------------------------------------------------------------------
 
 export const BRAND = 'AiMotion'
-export const VERSION = '0.1.1-local.1'
+export const VERSION = '0.1.2'
 export const BASE_PATH = '/aibench-api'
 
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url))
@@ -1790,9 +1790,12 @@ function extractJsonObject(text) {
  * `failure.code === 'QUOTA'` is what tells the caller to try the next route.
  */
 async function callLlmOnce(llm, route, system, userText, signal, maxTokens = 900) {
+  const startedAt = performance.now()
   let text = ''
   let failure = null
   let finishKind = null
+  let sawReasoning = false
+  let firstTextMs = null
   try {
     const stream = llm.stream({
       provider: route.provider,
@@ -1804,8 +1807,12 @@ async function callLlmOnce(llm, route, system, userText, signal, maxTokens = 900
       signal,
     })
     for await (const chunk of stream) {
-      if (chunk.type === 'text-delta') text += chunk.text
-      else if (chunk.type === 'finish') {
+      if (chunk.type === 'text-delta') {
+        text += chunk.text
+        if (firstTextMs === null && chunk.text.trim()) firstTextMs = Math.round(performance.now() - startedAt)
+      } else if (chunk.type === 'reasoning-delta') {
+        sawReasoning ||= !!chunk.text?.trim()
+      } else if (chunk.type === 'finish') {
         finishKind = chunk.reason?.kind ?? null
         if (chunk.reason?.kind === 'error' || chunk.reason?.kind === 'aborted') {
           failure = chunk.reason.failure ?? { message: 'model call failed', code: 'UNKNOWN' }
@@ -1813,13 +1820,23 @@ async function callLlmOnce(llm, route, system, userText, signal, maxTokens = 900
       }
     }
   } catch (error) {
-    failure = { message: errorMessage(error), code: 'THROWN' }
+    failure = { message: errorMessage(error), code: typeof error?.code === 'string' ? error.code : 'THROWN', status: error?.status }
   }
-  return { ok: !failure && text.trim().length > 0, text, route, failure, finishKind }
+  if (signal.aborted) {
+    const timedOut = signal.reason?.name === 'TimeoutError'
+    failure = timedOut
+      ? { code: 'TIMEOUT', message: 'AiMotion request deadline exceeded' }
+      : { code: 'ABORTED', message: 'AiMotion request cancelled' }
+  }
+  return {
+    ok: !failure && text.trim().length > 0,
+    text, route, failure, finishKind, sawReasoning, firstTextMs,
+    elapsedMs: Math.round(performance.now() - startedAt),
+  }
 }
 
 /** Try each configured route until one answers. Returns `{ ok, text, route, attempts }`. */
-async function callLlmWithFallback(llm, system, userText, maxTokens, routes) {
+async function callLlmWithFallback(llm, system, userText, maxTokens, routes, signal) {
   const attempts = []
   let available = []
   try {
@@ -1833,8 +1850,11 @@ async function callLlmWithFallback(llm, system, userText, maxTokens, routes) {
   }
 
   for (const route of available) {
-    const signal = AbortSignal.timeout(LLM_TIMEOUT_MS)
-    const result = await callLlmOnce(llm, route, system, userText, signal, maxTokens)
+    signal?.throwIfAborted()
+    const deadline = AbortSignal.timeout(LLM_TIMEOUT_MS)
+    const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
+    const result = await callLlmOnce(llm, route, system, userText, requestSignal, maxTokens)
+    signal?.throwIfAborted()
     attempts.push({
       route: `${route.provider}/${route.model}`,
       ok: result.ok,
@@ -1844,7 +1864,7 @@ async function callLlmWithFallback(llm, system, userText, maxTokens, routes) {
     if (result.ok) return { ok: true, text: result.text, route: result.route, attempts }
     // A hard auth/route error means the next route is worth trying too; a
     // timeout does not, because the user is already waiting.
-    if (signal.aborted || result.failure?.code === 'TIMEOUT') break
+    if (requestSignal.aborted || result.failure?.code === 'TIMEOUT') break
   }
   return { ok: false, text: '', route: null, attempts, error: 'every director route failed' }
 }
@@ -2205,7 +2225,7 @@ export function localScript(userPrompt, brief) {
  * only when the reply survived validation; anything else falls back to the
  * user's sentence so the caller never has to handle "no script".
  */
-async function authorScript(llm, userPrompt, brief, template, agent, voiceEnabled, requestedRoute) {
+async function authorScript(llm, userPrompt, brief, template, agent, voiceEnabled, requestedRoute, signal) {
   if (!llm) {
     return { script: localScript(userPrompt, brief), source: 'local', rejected: [], attempts: [], error: 'the llm service is unavailable in this Host runtime' }
   }
@@ -2213,7 +2233,7 @@ async function authorScript(llm, userPrompt, brief, template, agent, voiceEnable
   const userText = scriptPrompt(userPrompt, template, agent, voiceEnabled)
   // A six-shot script with captions runs past the director's 900-token budget.
   const routes = requestedRoute ? [requestedRoute] : routesForAgent(agent, await defaultLlmRoutes(llm))
-  const result = await callLlmWithFallback(llm, system, userText, 1800, routes)
+  const result = await callLlmWithFallback(llm, system, userText, 1800, routes, signal)
   if (!result.ok) {
     return { script: localScript(userPrompt, brief), source: 'local', rejected: [], attempts: result.attempts, error: result.error ?? 'the script call failed' }
   }
@@ -2236,11 +2256,23 @@ async function authorScript(llm, userPrompt, brief, template, agent, voiceEnable
 // component. Each job renders it through its own entry point. Two rules from the user:
 //  1. A failure never switches models by itself: every retry uses the same
 //     first route. Switching models is the user's choice, not the code's.
-//  2. Any failure falls back to template mode — the user always gets a video.
+//  2. If free code is unavailable, try the template renderer.
 
 const FREE_MODE_AGENT_ID = 'aibench-explainer'
-const FREE_CODE_MAX_BYTES = 15 * 1024
+const FREE_CODE_MAX_BYTES = 32 * 1024
 const FREE_CODE_MAX_ATTEMPTS = 3
+
+function boundedEnvInteger(key, fallback, min, max) {
+  const value = Number(process.env[key])
+  return Number.isSafeInteger(value) && value >= min && value <= max ? value : fallback
+}
+
+const FREE_CODE_TOKENS = boundedEnvInteger('AIBENCH_FREE_CODE_TOKENS', 16000, 1024, 65536)
+const FREE_CODE_TOKEN_CEILING = Math.max(FREE_CODE_TOKENS,
+  boundedEnvInteger('AIBENCH_FREE_CODE_TOKEN_CEILING', 32768, 1024, 65536))
+const FREE_CODE_TIMEOUT_MS = boundedEnvInteger('AIBENCH_FREE_CODE_TIMEOUT_MS', 240_000, 1000, 900_000)
+// Keep a total bound as syntax fixes and a token-budget retry share this phase.
+const FREE_CODE_TOTAL_TIMEOUT_MS = Math.min(FREE_CODE_TIMEOUT_MS * 2, 1_500_000)
 const FREE_CODE_ALLOWED_IMPORTS = new Set(['react', 'remotion', './storyboard', './theme'])
 // Real exports of render/src/storyboard.ts and render/src/theme.ts. The
 // model may only import these names from those two modules — the first Terra
@@ -2451,10 +2483,8 @@ function freeCodePrompt(userPrompt, brief, template, agent, script) {
     'oversized type, strong contrast, sharply separated colour blocks,',
     'obvious motion. Large blank areas are a defect — if a shot looks',
     'empty, add another visual element rather than leaving the space bare.',
-    'Density must come from reuse, not length: keep the whole file under',
-    '13KB. Define each visual helper once and reuse it (map over arrays',
-    'instead of repeating JSX), and keep on-screen copy short. A file over',
-    '15KB is rejected outright, so compact code is part of the job.',
+    'Reuse visual helpers instead of repeating JSX. Start writing the complete',
+    'component promptly; keep on-screen copy short and the file under 32 KiB.',
     'Helpers you may use — and ONLY these names. Never call a helper that is',
     'not listed here, and never invent one: there is NO getShotTiming and NO',
     'getTheme anywhere in this codebase. From ./storyboard: planStoryboard,',
@@ -2481,38 +2511,95 @@ function freeCodePrompt(userPrompt, brief, template, agent, script) {
  * `{ code, source, attempts, error }`; `source` is `'llm'` only when the code
  * passed static validation.
  */
-async function authorFreeCode(llm, userPrompt, brief, template, agent, script, requestedRoute) {
-  if (!llm) {
-    return { code: null, source: 'local', attempts: [], error: 'the llm service is unavailable in this Host runtime' }
-  }
-  const route = requestedRoute ?? routesForAgent(agent, await defaultLlmRoutes(llm))[0]
-  if (!route) {
-    return { code: null, source: 'local', attempts: [], error: 'no configured provider serves a director model' }
-  }
-  const system = 'You are a code writer for code-rendered video. You write one React component as a single TSX file and answer with the code only.'
-  let userText = freeCodePrompt(userPrompt, brief, template, agent, script)
+async function authorFreeCode(llm, userPrompt, brief, template, agent, script, requestedRoute, signal) {
   const attempts = []
+  const fallback = (reason, error) => ({ code: null, source: 'local', attempts, error, reason })
+  if (!llm) return fallback('model_unavailable', 'The model service is unavailable.')
+  const route = requestedRoute ?? routesForAgent(agent, await defaultLlmRoutes(llm))[0]
+  if (!route) return fallback('model_unavailable', 'No configured route serves a text model.')
+
+  const system = 'You are a code writer for code-rendered video. You write one React component as a single TSX file and answer with the code only.'
+  const prompt = freeCodePrompt(userPrompt, brief, template, agent, script)
+  let userText = prompt
+  let maxTokens = FREE_CODE_TOKENS
+  let tokenCeiling = FREE_CODE_TOKEN_CEILING
+  const phaseDeadline = performance.now() + FREE_CODE_TOTAL_TIMEOUT_MS
+  let reason = 'empty_output'
+  let error = 'The model returned no visible TSX code.'
+
   for (let n = 0; n < FREE_CODE_MAX_ATTEMPTS; n += 1) {
-    const result = await callLlmOnce(llm, route, system, userText, AbortSignal.timeout(LLM_TIMEOUT_MS), 4000)
-    attempts.push({
+    signal?.throwIfAborted()
+    const remaining = Math.floor(phaseDeadline - performance.now())
+    if (remaining <= 0) return fallback('timeout', 'The free-mode writing phase reached its time limit.')
+    const timeoutMs = Math.min(remaining, FREE_CODE_TIMEOUT_MS)
+    const deadline = AbortSignal.timeout(timeoutMs)
+    const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
+    const result = await callLlmOnce(llm, route, system, userText, requestSignal, maxTokens)
+    signal?.throwIfAborted()
+    const attempt = {
       route: `${route.provider}/${route.model}`,
       ok: result.ok,
       chars: result.text.length,
-      failure: result.failure ? `${result.failure.code}: ${result.failure.message}` : null,
-    })
-    if (!result.ok) {
-      userText = `${freeCodePrompt(userPrompt, brief, template, agent, script)}\n\nThe previous try failed: ${result.failure?.message ?? 'model call failed'}. Return the full corrected code.`
-      continue
+      maxTokens, timeoutMs,
+      finishKind: result.finishKind,
+      sawReasoning: result.sawReasoning,
+      firstTextMs: result.firstTextMs,
+      elapsedMs: result.elapsedMs,
+      failure: null,
+      outcome: null,
     }
-    const code = extractCode(result.text)
-    const check = validateFreeCode(code)
-    if (!check.ok) {
-      console.error(`[AiMotion] free-mode code attempt ${n + 1} failed validation: ${check.errors.join('; ')}`)
+    attempts.push(attempt)
+
+    // Keep a complete, valid component even if the provider used its last token.
+    const code = result.ok ? extractCode(result.text) : null
+    const validation = code === null ? null : validateFreeCode(code)
+    if (validation?.ok) {
+      attempt.outcome = 'accepted'
+      return { code, source: 'llm', attempts, error: null, reason: null }
     }
-    if (check.ok) return { code, source: 'llm', attempts, error: null }
-    userText = `${freeCodePrompt(userPrompt, brief, template, agent, script)}\n\nThe previous code failed validation: ${check.errors.join('; ')}. Return the full corrected code.`
+
+    const failure = result.failure
+    const rejectedBudget = failure && /\b(?:max[_ -]?(?:completion[_ -]?)?tokens|output tokens?)\b/i.test(failure.message)
+      && /\b(?:max(?:imum)?|limit|range|exceed(?:s|ed)?|between|less|at most|too (?:high|large))\b/i.test(failure.message)
+    if (deadline.aborted || failure?.code === 'TIMEOUT') {
+      reason = 'timeout'
+      error = deadline.aborted ? 'AiMotion reached the free-mode request time limit.' : 'The model provider reported a timeout.'
+    } else if (failure) {
+      reason = rejectedBudget ? 'budget_rejected' : failure.code === 'ABORTED' ? 'aborted' : 'provider_error'
+      error = rejectedBudget ? 'The provider rejected the requested output budget.' : `Model request failed (${failure.code}).`
+    } else if (result.finishKind === 'max-tokens' || result.finishKind === 'length') {
+      reason = 'output_limit'
+      error = result.sawReasoning && result.firstTextMs === null
+        ? 'The model used its output budget for reasoning and returned no visible code.'
+        : 'The model reached its output limit before returning a usable component.'
+    } else if (validation) {
+      reason = 'invalid_code'
+      error = 'The model returned a component that failed validation.'
+    } else {
+      reason = 'empty_output'
+      error = 'The model returned no visible TSX code.'
+    }
+    attempt.outcome = reason
+    attempt.failure = error
+
+    if (reason === 'output_limit' || (reason === 'empty_output' && result.sawReasoning)) {
+      if (maxTokens >= tokenCeiling) break
+      maxTokens = tokenCeiling
+      userText = `${prompt}\n\nReturn a complete, compact TSX component. Begin the code promptly.`
+    } else if (rejectedBudget && maxTokens > 1024) {
+      // Some providers have a lower hard cap. Retry the same route with less.
+      tokenCeiling = Math.max(1024, Math.floor(maxTokens / 2))
+      maxTokens = tokenCeiling
+    } else if (reason === 'invalid_code') {
+      const issues = validation.errors.join('; ').slice(0, 1200)
+      console.error(`[AiMotion] free-mode code attempt ${n + 1} failed validation: ${issues}`)
+      userText = `${prompt}\n\nThe previous code failed validation: ${issues}. Return the full corrected code.`
+    } else {
+      // A second long timeout or another provider error can spend tokens without helping.
+      break
+    }
   }
-  return { code: null, source: 'local', attempts, error: 'the code writer could not produce valid code' }
+  return fallback(reason, error)
 }
 
 // ---------------------------------------------------------------------------
@@ -3242,6 +3329,13 @@ async function handle(req, res) {
 
   // POST /director — one sentence in, a renderable project out.
   if (method === 'POST' && path === '/director') {
+    const controller = new AbortController()
+    const { signal } = controller
+    const onClose = () => {
+      if (!res.writableFinished) controller.abort()
+    }
+    res.once?.('close', onClose)
+    if (res.destroyed) onClose()
     try {
       const body = await readJsonBody(req)
       const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : ''
@@ -3319,7 +3413,7 @@ async function handle(req, res) {
           : pinned.agentId || (agents.length === 1 ? agents[0].id : null)
         const directorAgent = agents.find((candidate) => candidate.id === directorAgentId)
         const routes = requestedRoute ? [requestedRoute] : routesForAgent(directorAgent, await defaultLlmRoutes(llm))
-        const result = await callLlmWithFallback(llm, system, userText, 900, routes)
+        const result = await callLlmWithFallback(llm, system, userText, 900, routes, signal)
         attempts = result.attempts
         if (result.ok) {
           rawPlan = extractJsonObject(result.text)
@@ -3348,7 +3442,7 @@ async function handle(req, res) {
       // A template supplies timing and look; the script supplies the words.
       // Authoring is a second model call because asking one call to pick a
       // template *and* write a six-shot script reliably truncates the script.
-      const authored = await authorScript(llm, prompt, plan.brief, template, agent, plan.params.voice === 1, requestedRoute)
+      const authored = await authorScript(llm, prompt, plan.brief, template, agent, plan.params.voice === 1, requestedRoute, signal)
 
       // 自由模式: the model writes the render component. A failed code write
       // falls back to template mode — the project is still created, just
@@ -3356,10 +3450,11 @@ async function handle(req, res) {
       let free = null
       let freeModeApplied = false
       if (wantFreeMode) {
-        free = await authorFreeCode(llm, prompt, plan.brief, template, agent, authored.script, requestedRoute)
+        free = await authorFreeCode(llm, prompt, plan.brief, template, agent, authored.script, requestedRoute, signal)
         freeModeApplied = free.source === 'llm' && typeof free.code === 'string' && free.code.trim().length > 0
       }
 
+      signal.throwIfAborted()
       const id = `p_${randomUUID().replace(/-/g, '').slice(0, 14)}`
       const record = {
         id,
@@ -3371,7 +3466,7 @@ async function handle(req, res) {
         script: authored.script,
         status: 'draft',
         freeMode: freeModeApplied,
-        code: free ? { source: free.source, code: free.code, attempts: free.attempts, error: free.error } : null,
+        code: free ? { source: free.source, code: free.code, attempts: free.attempts, error: free.error, reason: free.reason } : null,
         storyboard: null,
         outputs: { stills: [], video: null, audio: null },
         jobId: null,
@@ -3387,7 +3482,7 @@ async function handle(req, res) {
           skill: skillAt || null,
           script: { source: authored.source, error: authored.error, rejected: authored.rejected, attempts: authored.attempts },
           freeMode: wantFreeMode,
-          code: free ? { source: free.source, error: free.error, attempts: free.attempts } : null,
+          code: free ? { source: free.source, error: free.error, reason: free.reason, attempts: free.attempts } : null,
         },
         createdAt: nowIso(),
         updatedAt: nowIso(),
@@ -3418,12 +3513,15 @@ async function handle(req, res) {
             applied: freeModeApplied,
             source: free ? free.source : 'local',
             error: free ? free.error : null,
+            reason: free?.reason ?? null,
             attempts: free ? free.attempts : [],
           },
         },
       })
     } catch (error) {
-      sendError(res, 400, 'bad_request', errorMessage(error))
+      if (!signal.aborted) sendError(res, 400, 'bad_request', errorMessage(error))
+    } finally {
+      res.removeListener?.('close', onClose)
     }
     return
   }

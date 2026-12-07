@@ -1,6 +1,6 @@
 {
   "name": "dsh-aibench",
-  "version": "0.1.1-local.1",
+  "version": "0.1.2",
   "description": "Local-first parametric video studio panel. Renders deterministic motion graphics with Remotion — no AI image or video generation.",
   "type": "module",
   "license": "MIT",
